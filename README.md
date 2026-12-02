@@ -447,6 +447,7 @@ La demanda de un centro de contacto cambia a lo largo del día. `walopy` la reci
 | `erlang_a_intervals` | Indicadores de cada intervalo con los agentes dados, tratando cada uno como estacionario (el enfoque SIPP) y los del día ponderados por las llegadas |
 | `erlang_a_intervals_servers` | Agentes mínimos por intervalo (`objective="interval"`: cada intervalo cumple) o para el día (`objective="daily"`: los objetivos se exigen al día completo y se compensan unos intervalos con otros) |
 | `plan_shifts` | Cubre esa curva con turnos al menor costo (programa entero con `scipy.optimize.milp`): turnos dados o generados, descansos fijos o flexibles, turnos que cruzan la medianoche (`cyclic`), costos fijos, límites de personas y faltantes con penalización |
+| `erlang_a_shift_plan` | Elige los turnos **y** el servicio del día a la vez: el plan de menor costo cuyo día cumple los objetivos, sin exigir que cada intervalo cumpla por sí solo |
 | `monte_carlo_erlang_a_intervals` | Simula días completos (llegadas no homogéneas, varias clases, dotación que cambia por intervalo, distribuciones no exponenciales) con intervalos de confianza: mide lo que el SIPP no ve, el arrastre de la cola de un intervalo al siguiente |
 
 ```python
@@ -468,7 +469,18 @@ sim = wl.monte_carlo_erlang_a_intervals(demanda, servicio, abandono, plan.covera
 print(sim.daily["p_abandon"], sim.daily["p_abandon_halfwidth"])     # ≈ 2.4 % ± 0.13
 ```
 
-Con intervalos de 30 minutos y llamadas de 4 minutos el SIPP y la simulación coinciden (abandono del día 2,4 % en ambos). Con intervalos cortos y cambios bruscos no: con 10 minutos, un pico de 360 llamadas/hora y la dotación del SIPP (28 agentes en el pico, 11 después), el abandono del primer intervalo tras el pico es **22 % ± 1,5** en la simulación y 2,7 % según el SIPP. El ejemplo `examples/07_dotacion_por_turnos.py` lo muestra completo. Con varias clases, `lam` es una matriz (intervalos × clases) y `mu`, `theta` admiten un valor por clase; la dotación diaria con varias clases evalúa muchos tamaños y es la opción lenta.
+Con intervalos de 30 minutos y llamadas de 4 minutos el SIPP y la simulación coinciden (abandono del día 2,4 % en ambos). Con intervalos cortos y cambios bruscos no: con 10 minutos, un pico de 360 llamadas/hora y la dotación del SIPP (28 agentes en el pico, 11 después), el abandono del primer intervalo tras el pico es **22 % ± 1,5** en la simulación y 2,7 % según el SIPP. El ejemplo `examples/07_dotacion_por_turnos.py` lo muestra completo.
+
+El camino anterior (dotar cada intervalo y luego cubrirlo con turnos) exige que **cada** intervalo tenga los agentes que necesitaría por sí solo, y los turnos, que son bloques, dejan sobrantes. `erlang_a_shift_plan` decide turnos y servicio a la vez: lo único que exige es que el **día** cumpla (P(abandono) y nivel de servicio ponderados por las llegadas), así que un intervalo puede quedar por debajo de su requisito si otro lo compensa. Es un programa entero exacto para el enfoque SIPP (los indicadores de cada intervalo con 0, 1, 2… agentes entran como coeficientes) y compara con el plan en dos pasos:
+
+```python
+conjunto = wl.erlang_a_shift_plan(demanda, servicio, abandono, interval=h, max_abandon=0.03, min_service_level=0.8, t=30 / 3600,
+                                  shift_length=[8, 16], break_window=(4, 6), break_length=2)
+print(conjunto.total_cost, conjunto.baseline.total_cost)          # 356 frente a 366: ahorra el 2,7 %
+print(conjunto.evaluation.daily["p_abandon"] <= 0.03)             # True: el día cumple aunque algún intervalo quede por debajo de su requisito
+```
+
+El ahorro depende de cuánto sobrante dejan los turnos: en los ejemplos de las pruebas va de 0 a ≈ 6 % (6,2 % con un abandono máximo del 2 % y turnos de 3 intervalos con un descanso), y nunca es negativo. Con turnos de un solo intervalo da exactamente la dotación diaria de `erlang_a_intervals_servers(..., objective="daily")`. Con varias clases, `lam` es una matriz (intervalos × clases) y `mu`, `theta` admiten un valor por clase; la dotación diaria con varias clases evalúa muchos tamaños y es la opción lenta.
 
 ---
 
@@ -2053,7 +2065,7 @@ Wq     : 0.3   (tiempo promedio de espera en cola)
 |---|---|
 | `queuing` | `mm1`, `mmc`, `md1`, `kingman`, `ggc`, `departure_cv2`, `mg1`, `littles_law`, `QueueResult`, `cv2_normal`, `cv2_triangular`, `cv2_uniform`, `cv2_erlang`, `cv2_gamma`, `cv2_lognormal`, `cv2_weibull` |
 | `advanced` | `mm1k`, `mmck`, `erlang_a`, `erlang_a_service_level`, `erlang_a_servers`, `erlang_a_priority`, `erlang_a_priority_service_level`, `erlang_a_classes`, `erlang_a_classes_service_level`, `erlang_a_classes_servers`, `erlang_b`, `mm1_priority`, `monte_carlo_gg1`, `monte_carlo_erlang_a`, `takt_time`, `line_balance`, `break_even`, `break_even_multi`, `break_even_sales`, `queue_length_pmf`, `sojourn_cdf`, `PriorityQueueResult`, `SimulationResult`, `ErlangAPriorityResult`, `ErlangAClassesResult`, `ErlangASimulationResult`, `ErlangAStaffingResult`, `LineBalanceResult`, `BreakEvenResult`, `BreakEvenMultiResult` |
-| `staffing` | `erlang_a_intervals`, `erlang_a_intervals_servers`, `plan_shifts`, `monte_carlo_erlang_a_intervals`, `IntervalResult`, `IntervalStaffingResult`, `ShiftPlanResult`, `IntervalSimulationResult` |
+| `staffing` | `erlang_a_intervals`, `erlang_a_intervals_servers`, `plan_shifts`, `erlang_a_shift_plan`, `monte_carlo_erlang_a_intervals`, `IntervalResult`, `IntervalStaffingResult`, `ShiftPlanResult`, `ShiftServicePlanResult`, `IntervalSimulationResult` |
 | `fitting` | `fit_from_data`, `FitResult` |
 | `inventory` | `eoq`, `ebq`, `eoq_multi`, `ebq_multi`, `eoq_multi_constrained`, `lot_for_lot`, `silver_meal`, `eoq_quantity_discount`, `wagner_whitin`, `rq_policy`, `rs_policy`, `exchange_curve`, `safety_stock_curve`, `abc_analysis`, `xyz_analysis`, `abc_xyz`, `mrp`, `reorder_point`, `reorder_point_discrete`, `newsvendor`, `EOQResult`, `EBQResult`, `MultiItemResult`, `ConstrainedMultiEOQResult`, `LotSizingResult`, `QuantityDiscountResult`, `ReorderResult`, `DiscreteReorderResult`, `NewsvendorResult`, `RQPolicyResult`, `RSPolicyResult`, `ExchangeCurveResult`, `SafetyStockCurveResult`, `ABCResult`, `XYZResult`, `ABCXYZResult`, `MRPResult` |
 | `scheduling` | `schedule_single`, `johnson_flowshop`, `neh_flowshop`, `ScheduleResult`, `JobSchedule`, `FlowShopResult`, `NEHResult` |

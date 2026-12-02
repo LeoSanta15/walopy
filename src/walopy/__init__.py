@@ -188,13 +188,15 @@ from .staffing import (
     IntervalSimulationResult,
     IntervalStaffingResult,
     ShiftPlanResult,
+    ShiftServicePlanResult,
     erlang_a_intervals,
     erlang_a_intervals_servers,
+    erlang_a_shift_plan,
     monte_carlo_erlang_a_intervals,
     plan_shifts,
 )
 
-__version__ = "0.6.0"  # fuente única de la versión; pyproject.toml la lee con [tool.setuptools.dynamic]
+__version__ = "0.6.1"  # fuente única de la versión; pyproject.toml la lee con [tool.setuptools.dynamic]
 
 __all__ = [
     # idioma de los textos
@@ -329,10 +331,12 @@ __all__ = [
     "IntervalStaffingResult",
     "IntervalSimulationResult",
     "ShiftPlanResult",
+    "ShiftServicePlanResult",
     "erlang_a_intervals",
     "erlang_a_intervals_servers",
     "monte_carlo_erlang_a_intervals",
     "plan_shifts",
+    "erlang_a_shift_plan",
     # scheduling
     "JobSchedule",
     "ScheduleResult",

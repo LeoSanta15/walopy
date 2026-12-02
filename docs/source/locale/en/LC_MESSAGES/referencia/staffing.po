@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: walopy \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 17:55+0000\n"
+"POT-Creation-Date: 2026-12-02 19:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -39,7 +39,7 @@ msgstr "Indicators of each interval of the day with the given agents, treating e
 msgid "Para cada intervalo se aplica Erlang A (``erlang_a`` con una clase, ``erlang_a_classes`` con varias) con la tasa de ese intervalo y sus agentes, como si el sistema hubiera llegado al equilibrio. Es rápido y exacto *para ese supuesto*; ignora que la cola de un intervalo pasa al siguiente (justo después de un pico el abandono real es mayor): para medir ese error, simula el día con ``monte_carlo_erlang_a_intervals``."
 msgstr "Erlang A (``erlang_a`` with one class, ``erlang_a_classes`` with several) is applied to each interval with that interval's rate and agents, as if the system had reached equilibrium. It is fast and exact *for that assumption*; it ignores that the queue of one interval carries over to the next (right after a peak the real abandonment is higher): to measure that error, simulate the day with ``monte_carlo_erlang_a_intervals``."
 
-#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
+#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.erlang_a_shift_plan walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
 msgid "Parameters"
 msgstr "Parameters"
 
@@ -75,7 +75,7 @@ msgstr "``'auto'`` (the default): the exact model where it reaches and, otherwis
 msgid "Tamaño, réplicas y semilla de la simulación estacionaria cuando se usa."
 msgstr "Size, replications and seed of the stationary simulation when it is used."
 
-#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
+#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.erlang_a_shift_plan walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
 msgid "Returns"
 msgstr "Returns"
 
@@ -83,11 +83,11 @@ msgstr "Returns"
 msgid "Indicadores por intervalo y del día (ponderados por las llegadas)."
 msgstr "Indicators per interval and for the day (weighted by arrivals)."
 
-#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
+#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.erlang_a_shift_plan walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
 msgid "Return type"
 msgstr "Return type"
 
-#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
+#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.erlang_a_shift_plan walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
 msgid "Raises"
 msgstr "Raises"
 
@@ -99,7 +99,7 @@ msgstr "If the demand has negative or non-finite rates or no arrivals, if ``lam`
 msgid "Si un argumento no es numérico o ``servers`` no son enteros."
 msgstr "If an argument is not numeric or ``servers`` are not integers."
 
-#: of walopy.staffing.erlang_a_intervals:37 walopy.staffing.erlang_a_intervals_servers:41 walopy.staffing.monte_carlo_erlang_a_intervals:38 walopy.staffing.plan_shifts:47
+#: of walopy.staffing.erlang_a_intervals:37 walopy.staffing.erlang_a_intervals_servers:41 walopy.staffing.erlang_a_shift_plan:49 walopy.staffing.monte_carlo_erlang_a_intervals:38 walopy.staffing.plan_shifts:47
 msgid "Examples"
 msgstr "Examples"
 
@@ -111,7 +111,7 @@ msgstr "Minimum agents of each interval of the day to meet the service objective
 msgid "Con ``objective='interval'`` (por defecto) cada intervalo cumple **por sí mismo** todos los objetivos: es lo que hace ``erlang_a_servers`` (una clase) o ``erlang_a_classes_servers`` (varias) con la tasa de ese intervalo. Con ``objective='daily'`` los objetivos se exigen al **día completo**: P(abandono) y nivel de servicio de cada clase ponderados por sus llegadas y P(esperar) ponderada por todas; así se puede compensar un intervalo flojo con otro holgado y se gastan menos agentes. Se resuelve por análisis marginal (se añade el agente que más reduce el incumplimiento diario y se podan los que sobran), óptimo cuando los indicadores son convexos en el número de agentes, lo habitual; el resultado es mínimo en el sentido de que no se puede quitar ningún agente. La dotación diaria con varias clases evalúa muchos tamaños con el modelo de ``erlang_a_classes`` (o simulación): es la opción lenta."
 msgstr "With ``objective='interval'`` (the default) each interval meets all the objectives **by itself**: it is what ``erlang_a_servers`` (one class) or ``erlang_a_classes_servers`` (several) does with that interval's rate. With ``objective='daily'`` the objectives are required of the **whole day**: P(abandonment) and service level of each class weighted by its arrivals and P(wait) weighted by all of them; a weak interval can thus be traded against a comfortable one and fewer agents are used. It is solved by marginal analysis (the agent that most reduces the daily shortfall is added and the surplus ones are pruned), optimal when the indicators are convex in the number of agents, which is the usual case; the result is minimal in the sense that no agent can be removed. The daily staffing with several classes evaluates many sizes with the ``erlang_a_classes`` model (or simulation): it is the slow option."
 
-#: of walopy.staffing.erlang_a_intervals_servers:10 walopy.staffing.erlang_a_intervals_servers:11 walopy.staffing.erlang_a_intervals_servers:12 walopy.staffing.erlang_a_intervals_servers:13 walopy.staffing.erlang_a_intervals_servers:14 walopy.staffing.monte_carlo_erlang_a_intervals:12 walopy.staffing.monte_carlo_erlang_a_intervals:13 walopy.staffing.monte_carlo_erlang_a_intervals:14 walopy.staffing.monte_carlo_erlang_a_intervals:15 walopy.staffing.monte_carlo_erlang_a_intervals:16 walopy.staffing.monte_carlo_erlang_a_intervals:17
+#: of walopy.staffing.erlang_a_intervals_servers:10 walopy.staffing.erlang_a_intervals_servers:11 walopy.staffing.erlang_a_intervals_servers:12 walopy.staffing.erlang_a_intervals_servers:13 walopy.staffing.erlang_a_intervals_servers:14 walopy.staffing.erlang_a_shift_plan:11 walopy.staffing.erlang_a_shift_plan:12 walopy.staffing.erlang_a_shift_plan:13 walopy.staffing.erlang_a_shift_plan:14 walopy.staffing.erlang_a_shift_plan:15 walopy.staffing.monte_carlo_erlang_a_intervals:12 walopy.staffing.monte_carlo_erlang_a_intervals:13 walopy.staffing.monte_carlo_erlang_a_intervals:14 walopy.staffing.monte_carlo_erlang_a_intervals:15 walopy.staffing.monte_carlo_erlang_a_intervals:16 walopy.staffing.monte_carlo_erlang_a_intervals:17
 msgid "Igual que en ``erlang_a_intervals``."
 msgstr "As in ``erlang_a_intervals``."
 
@@ -143,7 +143,7 @@ msgstr "Minimum agents per interval (one integer for all or one per interval; 0 
 msgid "Cota superior de agentes por intervalo (por defecto 10 000)."
 msgstr "Upper bound on agents per interval (10 000 by default)."
 
-#: of walopy.staffing.erlang_a_intervals_servers:29 walopy.staffing.erlang_a_intervals_servers:30 walopy.staffing.erlang_a_intervals_servers:31 walopy.staffing.erlang_a_intervals_servers:32
+#: of walopy.staffing.erlang_a_intervals_servers:29 walopy.staffing.erlang_a_intervals_servers:30 walopy.staffing.erlang_a_intervals_servers:31 walopy.staffing.erlang_a_intervals_servers:32 walopy.staffing.erlang_a_shift_plan:37 walopy.staffing.erlang_a_shift_plan:38 walopy.staffing.erlang_a_shift_plan:39 walopy.staffing.erlang_a_shift_plan:40
 msgid "Cómo se evalúa cada tamaño en los casos con varias clases: igual que en ``erlang_a_classes_servers``."
 msgstr "How each size is evaluated in the cases with several classes: as in ``erlang_a_classes_servers``."
 
@@ -231,9 +231,41 @@ msgstr "The shifts with their people, the coverage per interval and the cost."
 msgid "Si no hay turnos candidatos o alguno no cabe en el día, si un intervalo requerido no lo cubre ningún turno o el problema es inviable (por ejemplo, con ``max_agents``), o si algún argumento está fuera de su dominio."
 msgstr "If there are no candidate shifts or one does not fit in the day, if a required interval is covered by no shift or the problem is infeasible (for example, with ``max_agents``), or if an argument is outside its domain."
 
-#: of walopy.staffing.plan_shifts:44
+#: of walopy.staffing.erlang_a_shift_plan:46 walopy.staffing.plan_shifts:44
 msgid "Si un argumento no es del tipo esperado."
 msgstr "If an argument is not of the expected type."
+
+#: of walopy.staffing.erlang_a_shift_plan:1
+msgid "Plan de turnos de menor costo que cumple los objetivos de servicio del **día completo**: los turnos y el servicio se deciden a la vez."
+msgstr "Minimum-cost shift plan that meets the service targets of the **whole day**: the shifts and the service are decided at once."
+
+#: of walopy.staffing.erlang_a_shift_plan:3
+msgid "El método en dos pasos (``erlang_a_intervals_servers`` y luego ``plan_shifts``) exige que cada intervalo tenga los agentes que necesitaría por sí solo, y los turnos, que son bloques, dejan sobrantes. Aquí la cobertura de cada intervalo es una consecuencia de los turnos elegidos y lo único que se exige es que el **día** cumpla (P(abandono) y nivel de servicio de cada clase ponderados por sus llegadas, P(esperar) del sistema): un intervalo puede quedar por debajo de su requisito si otro, que los turnos dejan de todos modos con sobrantes, lo compensa. Es un programa entero exacto para el enfoque SIPP: los indicadores de cada intervalo con 0, 1, 2… agentes se calculan de antemano (``erlang_a``/``erlang_a_classes``) y entran como coeficientes; el solver elige turnos y, a la vez, cuántos agentes «cuentan» en cada intervalo. Los indicadores solo mejoran al añadir agentes, así que contar menos que la cobertura real es siempre válido. La tabla de cada intervalo llega hasta los agentes que cumplen objetivos cuatro veces más estrictos; entre planes de igual costo se elige el de menos personas."
+msgstr "The two-step method (``erlang_a_intervals_servers`` and then ``plan_shifts``) requires every interval to have the agents it would need by itself, and shifts, being blocks, leave surpluses. Here the coverage of each interval is a consequence of the chosen shifts and all that is required is that the **day** meets the targets (P(abandonment) and service level of each class weighted by its arrivals, P(wait) of the system): an interval can fall below its requirement if another one, which the shifts leave with a surplus anyway, makes up for it. It is an exact integer program for the SIPP approach: the indicators of each interval with 0, 1, 2… agents are computed beforehand (``erlang_a``/``erlang_a_classes``) and enter as coefficients; the solver chooses the shifts and, at the same time, how many agents \"count\" in each interval. The indicators only improve as agents are added, so counting fewer than the real coverage is always valid. The table of each interval goes up to the agents that meet targets four times as strict; among plans of equal cost, the one with the fewest people is chosen."
+
+#: of walopy.staffing.erlang_a_shift_plan:16 walopy.staffing.erlang_a_shift_plan:17 walopy.staffing.erlang_a_shift_plan:18 walopy.staffing.erlang_a_shift_plan:19
+msgid "Objetivos del día, igual que en ``erlang_a_intervals_servers``: al menos uno."
+msgstr "Targets of the day, as in ``erlang_a_intervals_servers``: at least one."
+
+#: of walopy.staffing.erlang_a_shift_plan:20 walopy.staffing.erlang_a_shift_plan:21 walopy.staffing.erlang_a_shift_plan:22 walopy.staffing.erlang_a_shift_plan:23 walopy.staffing.erlang_a_shift_plan:24 walopy.staffing.erlang_a_shift_plan:25 walopy.staffing.erlang_a_shift_plan:26 walopy.staffing.erlang_a_shift_plan:27 walopy.staffing.erlang_a_shift_plan:28 walopy.staffing.erlang_a_shift_plan:29 walopy.staffing.erlang_a_shift_plan:30 walopy.staffing.erlang_a_shift_plan:31 walopy.staffing.erlang_a_shift_plan:32
+msgid "Los turnos candidatos y sus costos, igual que en ``plan_shifts`` (en intervalos)."
+msgstr "The candidate shifts and their costs, as in ``plan_shifts`` (in intervals)."
+
+#: of walopy.staffing.erlang_a_shift_plan:33
+msgid "Cobertura mínima de cada intervalo (un entero para todos o uno por intervalo; por defecto 0)."
+msgstr "Minimum coverage of each interval (one integer for all or one per interval; 0 by default)."
+
+#: of walopy.staffing.erlang_a_shift_plan:35
+msgid "Cota superior de agentes por intervalo para calcular los requisitos (por defecto 10 000)."
+msgstr "Upper bound on agents per interval to compute the requirements (10 000 by default)."
+
+#: of walopy.staffing.erlang_a_shift_plan:42
+msgid "Los turnos con sus personas, la cobertura, los indicadores del día, y el plan en dos pasos (``baseline``) para comparar."
+msgstr "The shifts with their people, the coverage, the indicators of the day, and the two-step plan (``baseline``) for comparison."
+
+#: of walopy.staffing.erlang_a_shift_plan:45
+msgid "Si no hay turnos candidatos o alguno no cabe en el día, si los objetivos del día no se pueden cumplir con esos turnos y límites, si hay demasiadas variables, o si algún argumento está fuera de su dominio. También los de ``erlang_a_intervals_servers`` y ``plan_shifts``."
+msgstr "If there are no candidate shifts or one does not fit in the day, if the targets of the day cannot be met with those shifts and limits, if there are too many variables, or if an argument is outside its domain. Also those of ``erlang_a_intervals_servers`` and ``plan_shifts``."
 
 #: of walopy.staffing.monte_carlo_erlang_a_intervals:1
 msgid "Simula días completos con demanda y agentes que cambian por intervalo, y mide lo que el enfoque SIPP no ve: el arrastre de la cola entre intervalos."
@@ -279,7 +311,7 @@ msgstr "If the demand or the agents do not match, if ``n_replications`` < 2, ``w
 msgid "Si un argumento no es numérico, ``seed`` no es un entero o ``servers`` no son enteros."
 msgstr "If an argument is not numeric, ``seed`` is not an integer or ``servers`` are not integers."
 
-#: ../../source/referencia/staffing.rst:19
+#: ../../source/referencia/staffing.rst:21
 msgid "Clases de resultado"
 msgstr "Result classes"
 
@@ -331,7 +363,7 @@ msgstr "``'interval'`` (each interval meets the targets) or ``'daily'`` (the who
 msgid "Indicadores de esa dotación (por intervalo y del día)."
 msgstr "Indicators of that staffing (per interval and for the day)."
 
-#: of walopy.staffing.IntervalStaffingResult:9
+#: of walopy.staffing.IntervalStaffingResult:9 walopy.staffing.ShiftServicePlanResult:11
 msgid "Los objetivos pedidos: ``max_abandon`` y ``min_service_level`` (por clase), ``max_wait_prob`` y ``t``."
 msgstr "The requested targets: ``max_abandon`` and ``min_service_level`` (per class), ``max_wait_prob`` and ``t``."
 
@@ -382,6 +414,22 @@ msgstr "One row per shift used."
 #: of walopy.staffing.ShiftPlanResult.coverage_frame:1
 msgid "Una fila por intervalo: requeridos, cubiertos, sobrantes y faltantes."
 msgstr "One row per interval: required, covered, surplus and shortfall."
+
+#: of walopy.staffing.ShiftServicePlanResult:1
+msgid "Plan de turnos que cumple los objetivos de servicio del día con el menor costo (turnos y servicio decididos a la vez)."
+msgstr "Shift plan that meets the service targets of the day at minimum cost (shifts and service decided at once)."
+
+#: of walopy.staffing.ShiftServicePlanResult:3
+msgid "Hereda los campos de ``ShiftPlanResult``; aquí ``required`` son los agentes que **cada intervalo necesitaría por sí mismo** para cumplir los objetivos, y ``surplus``/``shortfall`` la distancia de la cobertura a ese requisito: el plan puede quedar por debajo en unos intervalos (faltante) y por encima en otros siempre que el día cumpla."
+msgstr "Inherits the fields of ``ShiftPlanResult``; here ``required`` is the agents that **each interval would need by itself** to meet the targets, and ``surplus``/``shortfall`` the distance from the coverage to that requirement: the plan may fall below it in some intervals (shortfall) and above it in others, as long as the day meets the targets."
+
+#: of walopy.staffing.ShiftServicePlanResult:7
+msgid "Indicadores por intervalo y del día con la cobertura del plan (SIPP)."
+msgstr "Indicators per interval and for the day with the coverage of the plan (SIPP)."
+
+#: of walopy.staffing.ShiftServicePlanResult:9
+msgid "El plan que cubre el requisito de cada intervalo con los mismos turnos (el método en dos pasos: dotar y luego cubrir); ``None`` si ese plan no existe."
+msgstr "The plan that covers the requirement of each interval with the same shifts (the two-step method: staff and then cover); ``None`` if that plan does not exist."
 
 #: of walopy.staffing.IntervalSimulationResult:1
 msgid "Indicadores simulados de cada intervalo del día y del día completo, con intervalos de confianza del 95 %."

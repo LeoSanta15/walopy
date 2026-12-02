@@ -13,6 +13,8 @@ Funciones
 
 .. autofunction:: walopy.plan_shifts
 
+.. autofunction:: walopy.erlang_a_shift_plan
+
 .. autofunction:: walopy.monte_carlo_erlang_a_intervals
 
 Clases de resultado
@@ -25,6 +27,9 @@ Clases de resultado
    :members:
 
 .. autoclass:: walopy.ShiftPlanResult
+   :members:
+
+.. autoclass:: walopy.ShiftServicePlanResult
    :members:
 
 .. autoclass:: walopy.IntervalSimulationResult

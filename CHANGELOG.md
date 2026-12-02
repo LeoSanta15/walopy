@@ -8,6 +8,29 @@ Sin cambios todavía.
 
 ---
 
+## [0.6.1] — 2026-12-02
+
+Turnos y objetivo de servicio del día decididos a la vez. Solo añade una función; sin dependencias nuevas.
+
+### Añadido
+- **`erlang_a_shift_plan(lam, mu, theta, *, max_abandon, max_wait_prob, min_service_level, t, shifts, shift_length, starts, breaks, break_window, …, min_servers, …)`** y **`ShiftServicePlanResult`**: el plan de turnos de menor costo cuyo **día** cumple los objetivos de servicio.
+  Hasta ahora había que dotar cada intervalo (`erlang_a_intervals_servers`) y luego cubrir esa curva (`plan_shifts`), lo que exige que cada intervalo cumpla por sí solo y deja los sobrantes de los turnos. Aquí la cobertura de cada intervalo es consecuencia de los turnos y solo se exige
+  que el día cumpla (P(abandono) y nivel de servicio por clase ponderados por las llegadas, P(esperar) del sistema): un intervalo puede quedar por debajo de su requisito si otro lo compensa.
+  Es un programa entero exacto para el enfoque SIPP: los indicadores de cada intervalo con 0, 1, 2… agentes se calculan de antemano y entran como coeficientes, y el solver elige turnos y cuántos agentes «cuentan» en cada intervalo (nunca más que la cobertura real; como los indicadores
+  mejoran con los agentes, contar menos es siempre válido). Entre planes de igual costo elige el de menos personas, también en `plan_shifts`, para que el resultado no dependa de la versión del solver.
+  El resultado trae los indicadores del día y el plan en dos pasos (`baseline`) para comparar el costo.
+- Con turnos de un solo intervalo da exactamente la dotación diaria de `erlang_a_intervals_servers(..., objective="daily")`. Ahorro frente al plan en dos pasos en los ejemplos de las pruebas: de 0 a ≈ 6 % (6,2 % con abandono máximo del 2 % y turnos de 3 intervalos con un descanso; 2,7 % en la jornada del ejemplo 07).
+- El ejemplo `examples/07_dotacion_por_turnos.py` compara ambos caminos.
+
+### Cambiado
+- `plan_shifts` desempata por el menor número de personas entre planes de igual costo (antes dependía del solver). El costo óptimo no cambia.
+
+### Pruebas
+- `tests/test_staffing_turnos_servicio.py`: el plan contra la **fuerza bruta** (12 instancias aleatorias con abandono del día, nivel de servicio con P(esperar) y dos clases), el caso de turnos de un intervalo contra la dotación diaria, que nunca cuesta más que el plan en dos pasos y a veces menos, cobertura mínima, intervalos sin llegadas, infactibles y validación.
+  Cinco mutantes nuevos (`MU-92` a `MU-96`).
+
+---
+
 ## [0.6.0] — 2026-12-02
 
 Versión de dotación con demanda que varía en el día: de la tasa por intervalo al plan de turnos y su comprobación por simulación. Añade **`scipy`** como dependencia (solo se importa al planificar turnos); el resto de lo existente no cambia.

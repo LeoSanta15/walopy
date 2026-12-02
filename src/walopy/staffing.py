@@ -12,6 +12,7 @@ import math
 import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -108,6 +109,30 @@ def _enteros_por_intervalo(valor: object, nombre: str, n: int, *, minimo: int = 
     if len(elementos) != n:
         raise ValueError(_t("staffing.error.una_por_intervalo", nombre=nombre, n=n, n_dado=len(elementos)))
     return [uno(x, f"{nombre}[{i}]") for i, x in enumerate(elementos)]
+
+
+def _validar_objetivos(k_clases: int, max_abandon: object, max_wait_prob: object, min_service_level: object, t: object
+                       ) -> tuple[list[float | None], list[float | None], float | None, float | None]:
+    """Objetivos de servicio: abandono y nivel por clase, P(esperar) del sistema y el tiempo de espera ``t`` (``None`` si no se usa)."""
+    max_ab = _objetivos_por_clase(max_abandon, "max_abandon", k_clases)  # type: ignore[arg-type]
+    min_sl = _objetivos_por_clase(min_service_level, "min_service_level", k_clases)  # type: ignore[arg-type]
+    pw_max = None
+    if max_wait_prob is not None:
+        nombre_pw = "max_wait_prob"
+        pw_max = as_fraction(max_wait_prob, nombre_pw)  # type: ignore[arg-type]
+        if not 0.0 < pw_max < 1.0:
+            raise ValueError(_t("advanced.error.erlang_a_servers.objetivo_entre_0_1", nombre=nombre_pw))
+    hay_nivel = any(x is not None for x in min_sl)
+    if all(x is None for x in max_ab) and not hay_nivel and pw_max is None:
+        raise ValueError(_t("advanced.error.erlang_a_servers.sin_objetivo"))
+    espera = None
+    if hay_nivel:
+        if t is None:
+            raise ValueError(_t("advanced.error.erlang_a_servers.nivel_servicio_requiere_t"))
+        espera = as_nonneg(t, "t")  # type: ignore[arg-type]
+    elif t is not None:
+        espera = as_nonneg(t, "t")  # type: ignore[arg-type]
+    return max_ab, min_sl, pw_max, espera
 
 
 def _metodo(method: object) -> str:
@@ -478,24 +503,7 @@ def erlang_a_intervals_servers(
     metodo = _metodo(method)
     c_max = as_int_positive(c_max, "c_max", max=10**6)
     minimos = _enteros_por_intervalo(min_servers, "min_servers", n)
-    max_ab = _objetivos_por_clase(max_abandon, "max_abandon", k_clases)
-    min_sl = _objetivos_por_clase(min_service_level, "min_service_level", k_clases)
-    pw_max = None
-    if max_wait_prob is not None:
-        nombre_pw = "max_wait_prob"
-        pw_max = as_fraction(max_wait_prob, nombre_pw)
-        if not 0.0 < pw_max < 1.0:
-            raise ValueError(_t("advanced.error.erlang_a_servers.objetivo_entre_0_1", nombre=nombre_pw))
-    hay_nivel = any(x is not None for x in min_sl)
-    if all(x is None for x in max_ab) and not hay_nivel and pw_max is None:
-        raise ValueError(_t("advanced.error.erlang_a_servers.sin_objetivo"))
-    espera = None
-    if hay_nivel:
-        if t is None:
-            raise ValueError(_t("advanced.error.erlang_a_servers.nivel_servicio_requiere_t"))
-        espera = as_nonneg(t, "t")
-    elif t is not None:
-        espera = as_nonneg(t, "t")
+    max_ab, min_sl, pw_max, espera = _validar_objetivos(k_clases, max_abandon, max_wait_prob, min_service_level, t)
     n_cust = as_int_positive(n_customers, "n_customers")
     n_rep = as_int_positive(n_replications, "n_replications", max=MAX_REPLICAS)
     est = _Estacionario(mus, ths, espera, metodo, n_cust, n_rep, seed)
@@ -528,21 +536,26 @@ def _dotar_intervalo(lams: tuple[float, ...], mus: Sequence[float], ths: Sequenc
     return max(c, minimo)
 
 
-def _dotar_dia(tasas: np.ndarray, h: float, minimos: Sequence[int], max_ab: Sequence[float | None], min_sl: Sequence[float | None], pw_max: float | None,
-               c_max: int, est: _Estacionario) -> list[int]:
-    """Dotación que cumple los objetivos del día completo con el menor número de agentes: análisis marginal y poda."""
-    n, k_clases = tasas.shape
+def _metas(tasas: np.ndarray, h: float, max_ab: Sequence[float | None], min_sl: Sequence[float | None], pw_max: float | None) -> list[tuple[str, int | None, float, np.ndarray]]:
+    """Objetivos del día como (tipo, clase, cota, llegadas por intervalo que lo ponderan): «ab» y «pw» deben quedar bajo la cota, «sl» sobre ella."""
     llegadas = tasas * h
-    total = llegadas.sum(axis=1)
-    # Objetivos como (peso por intervalo, valor por intervalo, cota, sentido): «ab» y «pw» deben quedar bajo la cota, «sl» sobre ella.
     metas: list[tuple[str, int | None, float, np.ndarray]] = []
-    for k in range(k_clases):
+    for k in range(tasas.shape[1]):
         if max_ab[k] is not None and llegadas[:, k].sum() > 0.0:
             metas.append(("ab", k, float(max_ab[k]), llegadas[:, k]))   # type: ignore[arg-type]
         if min_sl[k] is not None and llegadas[:, k].sum() > 0.0:
             metas.append(("sl", k, float(min_sl[k]), llegadas[:, k]))   # type: ignore[arg-type]
     if pw_max is not None:
-        metas.append(("pw", None, pw_max, total))
+        metas.append(("pw", None, pw_max, llegadas.sum(axis=1)))
+    return metas
+
+
+def _dotar_dia(tasas: np.ndarray, h: float, minimos: Sequence[int], max_ab: Sequence[float | None], min_sl: Sequence[float | None], pw_max: float | None,
+               c_max: int, est: _Estacionario) -> list[int]:
+    """Dotación que cumple los objetivos del día completo con el menor número de agentes: análisis marginal y poda."""
+    n, k_clases = tasas.shape
+    total = (tasas * h).sum(axis=1)
+    metas = _metas(tasas, h, max_ab, min_sl, pw_max)
     cargas = [sum(x / m for x, m in zip(fila, est.mus)) for fila in tasas]
     c = [max(minimos[i], math.ceil(FRACCION_INICIAL_DIARIO * cargas[i])) if total[i] > 0.0 else minimos[i] for i in range(n)]
 
@@ -756,6 +769,63 @@ def _candidatos(n: int, shifts: object, shift_length: object, starts: object, br
     return candidatos
 
 
+def _turnos_y_limites(n: int, shifts: object, shift_length: object, starts: object, breaks: object, break_window: object, break_length: object, cyclic: object,
+                      fixed_cost: object, cost_per_interval: object, paid_breaks: object, max_per_shift: object, max_agents: object, time_limit: object
+                      ) -> tuple[list[dict], int | None, float | None]:
+    """Valida las opciones de turnos y devuelve los turnos candidatos, el máximo de personas y el límite de tiempo del solver."""
+    for nombre_bool, valor_bool in (("cyclic", cyclic), ("paid_breaks", paid_breaks)):
+        if not isinstance(valor_bool, (bool, np.bool_)):
+            raise TypeError(_t("staffing.error.booleano", nombre=nombre_bool))
+    b_len = _entero_en(break_length, "break_length", 1)
+    f_cost, c_int = as_nonneg(fixed_cost, "fixed_cost"), as_nonneg(cost_per_interval, "cost_per_interval")  # type: ignore[arg-type]
+    m_shift = None if max_per_shift is None else _entero_en(max_per_shift, "max_per_shift", 0)
+    m_agents = None if max_agents is None else _entero_en(max_agents, "max_agents", 0)
+    limite = None if time_limit is None else as_positive(time_limit, "time_limit")  # type: ignore[arg-type]
+    cands = _candidatos(n, shifts, shift_length, starts, breaks, break_window, b_len, bool(cyclic), f_cost, c_int, bool(paid_breaks), m_shift)
+    return cands, m_agents, limite
+
+
+def _matriz_cobertura(cands: Sequence[dict], n: int) -> Any:
+    """Matriz dispersa intervalos × turnos: 1 donde el turno cubre el intervalo."""
+    from scipy.sparse import csr_matrix
+    filas, columnas = [], []
+    for j, cd in enumerate(cands):
+        for i in cd["cover"]:
+            filas.append(i)
+            columnas.append(j)
+    return csr_matrix((np.ones(len(filas)), (filas, columnas)), shape=(n, len(cands)))
+
+
+def _resolver_milp(obj: np.ndarray, bloques: Sequence[tuple], integralidad: np.ndarray, ub: np.ndarray, personas: np.ndarray, limite: float | None) -> tuple[np.ndarray, str]:
+    """Programa entero de costo mínimo; entre los planes de igual costo, el de menos personas. Devuelve la solución y su estado."""
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.sparse import csr_matrix, vstack
+
+    def juntas(extra: Sequence[tuple]) -> list:
+        """Todas las restricciones en una sola matriz (``scipy`` 1.9 falla al combinar tres bloques sueltos)."""
+        todas = list(bloques) + list(extra)
+        return [LinearConstraint(vstack([b[0] for b in todas], format="csr"), lb=np.concatenate([b[1] for b in todas]), ub=np.concatenate([b[2] for b in todas]))]
+
+    opciones: dict = {"disp": False}
+    if limite is not None:
+        opciones["time_limit"] = limite
+    limites = Bounds(np.zeros(len(obj)), ub)
+    res = milp(obj, constraints=juntas([]), integrality=integralidad, bounds=limites, options=opciones)
+    if res.x is not None and res.status == 0:
+        # Desempate: entre los planes de menor costo, el de menos personas (así el resultado no depende del solver ni de su versión).
+        tope_costo = float(res.fun) + 1e-5 + 1e-9 * abs(float(res.fun))
+        con_tope = juntas([(csr_matrix(obj[None, :]), np.full(1, -np.inf), np.full(1, tope_costo))])
+        res2 = milp(personas, constraints=con_tope, integrality=integralidad, bounds=limites, options=opciones)
+        if res2.x is not None and res2.status == 0:
+            res = res2
+    if res.x is None:
+        raise ValueError(_t("staffing.error.turnos_infactible" if res.status == 2 else "staffing.error.turnos_sin_solucion"))
+    estado = "optimal" if res.status == 0 else "time_limit"
+    if estado == "time_limit":
+        warnings.warn(_t("staffing.aviso.limite_de_tiempo"), RuntimeWarning, stacklevel=3)
+    return res.x, estado
+
+
 def plan_shifts(
     required: object,
     *,
@@ -831,8 +901,7 @@ def plan_shifts(
     >>> r.total_agents, r.total_cost
     (6, 24.0)
     """
-    from scipy.optimize import Bounds, LinearConstraint, milp
-    from scipy.sparse import csr_matrix, vstack
+    from scipy.sparse import csr_matrix
 
     if isinstance(required, IntervalStaffingResult):
         required = required.servers
@@ -843,25 +912,13 @@ def plan_shifts(
     n = len(req)
     if n > MAX_INTERVALOS:
         raise ValueError(_t("staffing.error.demanda.demasiados_intervalos", max=MAX_INTERVALOS, n=n))
-    for nombre_bool, valor_bool in (("cyclic", cyclic), ("paid_breaks", paid_breaks)):
-        if not isinstance(valor_bool, (bool, np.bool_)):
-            raise TypeError(_t("staffing.error.booleano", nombre=nombre_bool))
-    b_len = _entero_en(break_length, "break_length", 1)
-    f_cost, c_int = as_nonneg(fixed_cost, "fixed_cost"), as_nonneg(cost_per_interval, "cost_per_interval")
-    m_shift = None if max_per_shift is None else _entero_en(max_per_shift, "max_per_shift", 0)
-    m_agents = None if max_agents is None else _entero_en(max_agents, "max_agents", 0)
+    cands, m_agents, limite = _turnos_y_limites(n, shifts, shift_length, starts, breaks, break_window, break_length, cyclic, fixed_cost, cost_per_interval, paid_breaks,
+                                                max_per_shift, max_agents, time_limit)
     penalizacion = None if shortfall_penalty is None else as_positive(shortfall_penalty, "shortfall_penalty")
-    limite = None if time_limit is None else as_positive(time_limit, "time_limit")
-    cands = _candidatos(n, shifts, shift_length, starts, breaks, break_window, b_len, bool(cyclic), f_cost, c_int, bool(paid_breaks), m_shift)
     s = len(cands)
     if max(req) == 0:
         return ShiftPlanResult(shifts=[], coverage=[0] * n, required=req, surplus=[0] * n, shortfall=[0] * n, total_agents=0, total_cost=0.0, status="optimal")
-    filas, columnas = [], []
-    for j, cd in enumerate(cands):
-        for i in cd["cover"]:
-            filas.append(i)
-            columnas.append(j)
-    cobertura = csr_matrix((np.ones(len(filas)), (filas, columnas)), shape=(n, s))
+    cobertura = _matriz_cobertura(cands, n)
     sin_turno = [i for i in range(n) if req[i] > 0 and cobertura[i].nnz == 0]
     if sin_turno and penalizacion is None:
         raise ValueError(_t("staffing.error.intervalo_sin_turno", intervalo=sin_turno[0], requeridos=req[sin_turno[0]]))
@@ -879,31 +936,10 @@ def plan_shifts(
         total_fila = np.concatenate([np.ones(s), np.zeros(n_var - s)])[None, :]
         bloques.append((csr_matrix(total_fila), np.zeros(1), np.full(1, float(m_agents))))
 
-    def juntas(extra: Sequence[tuple]) -> list:
-        """Todas las restricciones en una sola matriz (``scipy`` 1.9 falla al combinar tres bloques sueltos)."""
-        todas = list(bloques) + list(extra)
-        return [LinearConstraint(vstack([b[0] for b in todas], format="csr"), lb=np.concatenate([b[1] for b in todas]), ub=np.concatenate([b[2] for b in todas]))]
-    restricciones = juntas([])
     integralidad = np.concatenate([np.ones(s), np.zeros(n_var - s)])
     ub_total = np.concatenate([ub, np.full(n_var - s, float(tope))])
-    opciones: dict = {"disp": False}
-    if limite is not None:
-        opciones["time_limit"] = limite
-    limites = Bounds(np.zeros(n_var), ub_total)
-    res = milp(obj, constraints=restricciones, integrality=integralidad, bounds=limites, options=opciones)
-    if res.x is not None and res.status == 0:
-        # Desempate: entre los planes de menor costo, el de menos personas (así el resultado no depende del solver ni de su versión).
-        tope_costo = float(res.fun) + 1e-5 + 1e-9 * abs(float(res.fun))
-        con_tope = juntas([(csr_matrix(obj[None, :]), np.full(1, -np.inf), np.full(1, tope_costo))])
-        res2 = milp(integralidad.copy(), constraints=con_tope, integrality=integralidad, bounds=limites, options=opciones)
-        if res2.x is not None and res2.status == 0:
-            res = res2
-    if res.x is None:
-        raise ValueError(_t("staffing.error.turnos_infactible" if res.status == 2 else "staffing.error.turnos_sin_solucion"))
-    estado = "optimal" if res.status == 0 else "time_limit"
-    if estado == "time_limit":
-        warnings.warn(_t("staffing.aviso.limite_de_tiempo"), RuntimeWarning, stacklevel=2)
-    x = np.rint(res.x[:s]).astype(int)
+    solucion, estado = _resolver_milp(obj, bloques, integralidad, ub_total, integralidad.copy(), limite)
+    x = np.rint(solucion[:s]).astype(int)
     cubiertos = np.asarray(cobertura @ x).astype(int)
     faltan = np.maximum(0, np.array(req) - cubiertos)
     sobran = np.maximum(0, cubiertos - np.array(req))
@@ -912,6 +948,225 @@ def plan_shifts(
     costo_total = float(sum(u["cost"] * u["agents"] for u in usados)) + (float(penalizacion) * float(faltan.sum()) if penalizacion is not None else 0.0)
     return ShiftPlanResult(shifts=usados, coverage=cubiertos.tolist(), required=req, surplus=sobran.tolist(), shortfall=faltan.tolist(), total_agents=int(x.sum()),
                            total_cost=costo_total, status=estado)
+
+
+# ---------------------------------------------------------------------------
+# Turnos y objetivo de servicio del día a la vez
+# ---------------------------------------------------------------------------
+
+MAX_BINARIAS = 300_000          # variables binarias (intervalo, agentes) del programa entero de turnos con objetivo de servicio
+HOLGURA_TABLA = 0.25            # la tabla de cada intervalo llega hasta los agentes que cumplen objetivos cuatro veces más estrictos
+
+
+@dataclass
+class ShiftServicePlanResult(ShiftPlanResult):
+    """Plan de turnos que cumple los objetivos de servicio del día con el menor costo (turnos y servicio decididos a la vez).
+
+    Hereda los campos de ``ShiftPlanResult``; aquí ``required`` son los agentes que **cada intervalo necesitaría por sí mismo** para cumplir los objetivos, y
+    ``surplus``/``shortfall`` la distancia de la cobertura a ese requisito: el plan puede quedar por debajo en unos intervalos (faltante) y por encima en otros
+    siempre que el día cumpla.
+
+    Attributes
+    ----------
+    evaluation : IntervalResult
+        Indicadores por intervalo y del día con la cobertura del plan (SIPP).
+    baseline : ShiftPlanResult or None
+        El plan que cubre el requisito de cada intervalo con los mismos turnos (el método en dos pasos: dotar y luego cubrir); ``None`` si ese plan no existe.
+    targets : dict
+        Los objetivos pedidos: ``max_abandon`` y ``min_service_level`` (por clase), ``max_wait_prob`` y ``t``.
+    """
+
+    evaluation: IntervalResult
+    baseline: ShiftPlanResult | None
+    targets: dict
+
+    def summary(self) -> str:
+        d = self.evaluation.daily
+        lineas = [super().summary()]
+        texto = _t("staffing.etiqueta.summary.dia", p_wait=d["p_wait"], p_ab=d["p_abandon"])
+        if d["service_level"] is not None:
+            texto += _t("staffing.etiqueta.summary.dia_nivel", nivel=d["service_level"], t=self.evaluation.t)
+        lineas.append(texto)
+        if self.baseline is not None and self.baseline.total_cost > 0.0:
+            ahorro = 1.0 - self.total_cost / self.baseline.total_cost
+            lineas.append(_t("staffing.etiqueta.summary.comparacion", base=self.baseline.total_cost, ahorro=ahorro))
+        return "\n".join(lineas)
+
+    def __str__(self) -> str:
+        return self.summary()
+
+
+def erlang_a_shift_plan(
+    lam: object,
+    mu: float | Sequence[float],
+    theta: float | Sequence[float],
+    *,
+    interval: float = 1.0,
+    n_intervals: int | None = None,
+    max_abandon: float | Sequence[float | None] | None = None,
+    max_wait_prob: float | None = None,
+    min_service_level: float | Sequence[float | None] | None = None,
+    t: float | None = None,
+    shifts: object = None,
+    shift_length: object = None,
+    starts: object = None,
+    breaks: object = None,
+    break_window: object = None,
+    break_length: int = 1,
+    cyclic: bool = False,
+    fixed_cost: float = 0.0,
+    cost_per_interval: float = 1.0,
+    paid_breaks: bool = False,
+    max_per_shift: int | None = None,
+    max_agents: int | None = None,
+    min_servers: int | Sequence[int] = 0,
+    c_max: int = 10_000,
+    time_limit: float | None = None,
+    method: str = "auto",
+    n_customers: int = 100_000,
+    n_replications: int = 8,
+    seed: int | None = 12345,
+) -> ShiftServicePlanResult:
+    """Plan de turnos de menor costo que cumple los objetivos de servicio del **día completo**: los turnos y el servicio se deciden a la vez.
+
+    El método en dos pasos (``erlang_a_intervals_servers`` y luego ``plan_shifts``) exige que cada intervalo tenga los agentes que necesitaría por sí solo, y los
+    turnos, que son bloques, dejan sobrantes. Aquí la cobertura de cada intervalo es una consecuencia de los turnos elegidos y lo único que se exige es que el
+    **día** cumpla (P(abandono) y nivel de servicio de cada clase ponderados por sus llegadas, P(esperar) del sistema): un intervalo puede quedar por debajo de
+    su requisito si otro, que los turnos dejan de todos modos con sobrantes, lo compensa. Es un programa entero exacto para el enfoque SIPP: los indicadores de cada
+    intervalo con 0, 1, 2… agentes se calculan de antemano (``erlang_a``/``erlang_a_classes``) y entran como coeficientes; el solver elige turnos y, a la vez,
+    cuántos agentes «cuentan» en cada intervalo. Los indicadores solo mejoran al añadir agentes, así que contar menos que la cobertura real es siempre válido.
+    La tabla de cada intervalo llega hasta los agentes que cumplen objetivos cuatro veces más estrictos; entre planes de igual costo se elige el de menos personas.
+
+    Parameters
+    ----------
+    lam, mu, theta, interval, n_intervals
+        Igual que en ``erlang_a_intervals``.
+    max_abandon, max_wait_prob, min_service_level, t
+        Objetivos del día, igual que en ``erlang_a_intervals_servers``: al menos uno.
+    shifts, shift_length, starts, breaks, break_window, break_length, cyclic, fixed_cost, cost_per_interval, paid_breaks, max_per_shift, max_agents, time_limit
+        Los turnos candidatos y sus costos, igual que en ``plan_shifts`` (en intervalos).
+    min_servers : int or sequence of int
+        Cobertura mínima de cada intervalo (un entero para todos o uno por intervalo; por defecto 0).
+    c_max : int
+        Cota superior de agentes por intervalo para calcular los requisitos (por defecto 10 000).
+    method, n_customers, n_replications, seed
+        Cómo se evalúa cada tamaño en los casos con varias clases: igual que en ``erlang_a_classes_servers``.
+
+    Returns
+    -------
+    ShiftServicePlanResult
+        Los turnos con sus personas, la cobertura, los indicadores del día, y el plan en dos pasos (``baseline``) para comparar.
+
+    Raises
+    ------
+    ValueError
+        Si no hay turnos candidatos o alguno no cabe en el día, si los objetivos del día no se pueden cumplir con esos turnos y límites, si hay demasiadas variables, o si algún argumento está fuera de su dominio. También los de ``erlang_a_intervals_servers`` y ``plan_shifts``.
+    TypeError
+        Si un argumento no es del tipo esperado.
+
+    Examples
+    --------
+    >>> r = erlang_a_shift_plan([3.0, 7.0, 12.0, 12.0, 8.0, 4.0], mu=1.0, theta=0.2, max_abandon=0.02, shift_length=3, break_window=(1, 1))
+    >>> r.total_cost, r.baseline.total_cost
+    (60.0, 64.0)
+    """
+    from scipy.sparse import csr_matrix
+
+    tasas, h = _demanda(lam, interval, n_intervals)
+    n, k_clases = tasas.shape
+    mus, ths = _por_clase(mu, "mu", k_clases), _por_clase(theta, "theta", k_clases)
+    metodo = _metodo(method)
+    c_max = as_int_positive(c_max, "c_max", max=10**6)
+    minimos = _enteros_por_intervalo(min_servers, "min_servers", n)
+    max_ab, min_sl, pw_max, espera = _validar_objetivos(k_clases, max_abandon, max_wait_prob, min_service_level, t)
+    n_cust = as_int_positive(n_customers, "n_customers")
+    n_rep = as_int_positive(n_replications, "n_replications", max=MAX_REPLICAS)
+    cands, m_agents, limite = _turnos_y_limites(n, shifts, shift_length, starts, breaks, break_window, break_length, cyclic, fixed_cost, cost_per_interval, paid_breaks,
+                                                max_per_shift, max_agents, time_limit)
+    est = _Estacionario(mus, ths, espera, metodo, n_cust, n_rep, seed)
+    s = len(cands)
+    lams = [tuple(float(x) for x in fila) for fila in tasas]
+    activos = [i for i in range(n) if tasas[i].sum() > 0.0]
+    estrictos = ([None if a is None else a * HOLGURA_TABLA for a in max_ab], [None if v is None else 1.0 - (1.0 - v) * HOLGURA_TABLA for v in min_sl],
+                 None if pw_max is None else pw_max * HOLGURA_TABLA)
+    # Requisito de cada intervalo por sí solo y tope de su tabla (objetivos más estrictos).
+    requisito = [_dotar_intervalo(lams[i], mus, ths, max_ab, min_sl, pw_max, espera, c_max, metodo, n_cust, n_rep, seed, minimos[i]) for i in range(n)]
+    tope_i = [max(requisito[i], minimos[i], 1) if i in activos else minimos[i] for i in range(n)]
+    for i in activos:
+        tope_i[i] = max(tope_i[i], _dotar_intervalo(lams[i], mus, ths, estrictos[0], estrictos[1], estrictos[2], espera, c_max, metodo, n_cust, n_rep, seed, minimos[i]))
+    n_binarias = sum(tope_i[i] + 1 for i in activos)
+    if n_binarias > MAX_BINARIAS:
+        raise ValueError(_t("staffing.error.demasiadas_variables", n=n_binarias, max=MAX_BINARIAS))
+    desplaza = {}
+    pos = s
+    for i in activos:
+        desplaza[i] = pos
+        pos += tope_i[i] + 1
+    n_var = pos
+    cobertura = _matriz_cobertura(cands, n)
+    metas = _metas(tasas, h, max_ab, min_sl, pw_max)
+    filas: list[int] = []
+    cols: list[int] = []
+    vals: list[float] = []
+    lb: list[float] = []
+    ub_fila: list[float] = []
+
+    def fila(coefs: Sequence[tuple[int, float]], lo: float, hi: float) -> None:
+        r = len(lb)
+        for c, v in coefs:
+            filas.append(r)
+            cols.append(c)
+            vals.append(v)
+        lb.append(lo)
+        ub_fila.append(hi)
+
+    cober = cobertura.tocsr()
+    for i in range(n):
+        turnos_i = [(j, float(cober[i, j])) for j in cober[i].indices]
+        if i in activos:
+            y0 = desplaza[i]
+            fila([(y0 + c, 1.0) for c in range(tope_i[i] + 1)], 1.0, 1.0)                                    # un solo valor «efectivo» por intervalo
+            fila([(y0 + c, float(c)) for c in range(1, tope_i[i] + 1)] + [(j, -v) for j, v in turnos_i], -np.inf, 0.0)    # y no cuenta más agentes que la cobertura
+        if minimos[i] > 0:
+            fila(turnos_i, float(minimos[i]), np.inf)
+    for tipo, k, cota, w in metas:
+        coefs = []
+        for i in activos:
+            if w[i] <= 0.0:
+                continue
+            for c in range(tope_i[i] + 1):
+                r = est(lams[i], c)
+                v = r["pw"] if tipo == "pw" else (r["pab"][k] if tipo == "ab" else r["sl"][k])  # type: ignore[index]
+                coefs.append((desplaza[i] + c, float(w[i]) * float(v)))
+        rhs = cota * float(w.sum())
+        if tipo == "sl":
+            fila(coefs, rhs, np.inf)
+        else:
+            fila(coefs, -np.inf, rhs)
+    if m_agents is not None:
+        fila([(j, 1.0) for j in range(s)], 0.0, float(m_agents))
+    A = csr_matrix((vals, (filas, cols)), shape=(len(lb), n_var))
+    tope_x = max(tope_i) if tope_i else 1
+    ub = np.concatenate([[min(tope_x, cd["max"]) if cd["max"] is not None else tope_x for cd in cands], np.ones(n_var - s)]).astype(float)
+    obj = np.concatenate([[cd["cost"] for cd in cands], np.zeros(n_var - s)]).astype(float)
+    personas = np.concatenate([np.ones(s), np.zeros(n_var - s)])
+    solucion, estado = _resolver_milp(obj, [(A, np.array(lb), np.array(ub_fila))], np.ones(n_var), ub, personas, limite)
+    x = np.rint(solucion[:s]).astype(int)
+    cubiertos = np.asarray(cobertura @ x).astype(int)
+    usados = [{"name": cands[j]["name"], "start": cands[j]["start"], "length": cands[j]["length"], "breaks": cands[j]["breaks"], "cost": cands[j]["cost"], "agents": int(x[j])}
+              for j in range(s) if x[j] > 0]
+    req = np.array(requisito)
+    evaluacion = _evaluar_intervalos(tasas, h, cubiertos.tolist(), est)
+    try:
+        base: ShiftPlanResult | None = plan_shifts(requisito, shifts=shifts, shift_length=shift_length, starts=starts, breaks=breaks, break_window=break_window,
+                                                    break_length=break_length, cyclic=cyclic, fixed_cost=fixed_cost, cost_per_interval=cost_per_interval,
+                                                    paid_breaks=paid_breaks, max_per_shift=max_per_shift, max_agents=max_agents, time_limit=time_limit)
+    except ValueError:
+        base = None
+    return ShiftServicePlanResult(
+        shifts=usados, coverage=cubiertos.tolist(), required=[int(v) for v in req], surplus=np.maximum(0, cubiertos - req).tolist(), shortfall=np.maximum(0, req - cubiertos).tolist(),
+        total_agents=int(x.sum()), total_cost=float(sum(u["cost"] * u["agents"] for u in usados)), status=estado, evaluation=evaluacion, baseline=base,
+        targets={"max_abandon": max_ab, "min_service_level": min_sl, "max_wait_prob": pw_max, "t": espera})
 
 
 # ---------------------------------------------------------------------------

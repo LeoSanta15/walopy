@@ -24,6 +24,12 @@ plan = wl.plan_shifts(por_intervalo, shift_length=[8, 16], break_window=(4, 6), 
 print(f"Plan de turnos        : {plan.total_agents} personas, costo {plan.total_cost:g} agentes × intervalo (sobran {sum(plan.surplus)})")
 print(plan.to_frame().head(6).to_string(index=False))
 
+# 3b) Turnos y servicio a la vez: solo se exige que el DÍA cumpla; un intervalo puede quedar por debajo de su requisito si otro lo compensa.
+conjunto = wl.erlang_a_shift_plan(demanda, servicio, abandono, interval=h, max_abandon=0.03, min_service_level=0.8, t=meta_espera,
+                                  shift_length=[8, 16], break_window=(4, 6), break_length=2)
+print(f"Turnos + servicio a la vez: costo {conjunto.total_cost:g} frente a {conjunto.baseline.total_cost:g} del plan en dos pasos "
+      f"(abandono del día {conjunto.evaluation.daily['p_abandon']:.2%}, nivel de servicio {conjunto.evaluation.daily['service_level']:.1%})")
+
 # 4) El plan se evalúa dos veces: por intervalo (SIPP) y simulando días completos.
 sipp = wl.erlang_a_intervals(demanda, servicio, abandono, plan.coverage, interval=h, t=meta_espera)
 sim = wl.monte_carlo_erlang_a_intervals(demanda, servicio, abandono, plan.coverage, interval=h, t=meta_espera, n_replications=100, seed=1)

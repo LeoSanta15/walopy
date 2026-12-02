@@ -80,6 +80,7 @@ BASE = {
     "erlang_a_intervals_servers": dict(lam=[8.0, 12.0], mu=1.0, theta=0.2, max_abandon=0.05),
     "monte_carlo_erlang_a_intervals": dict(lam=[8.0, 12.0], mu=1.0, theta=0.2, servers=[10, 14], n_replications=3, seed=1),
     "plan_shifts": dict(required=[2, 3, 3, 2], shift_length=2),
+    "erlang_a_shift_plan": dict(lam=[4.0, 8.0, 6.0, 3.0], mu=1.0, theta=0.2, max_abandon=0.1, shift_length=2),
     "erlang_a_priority": dict(lam_high=1.5, lam_low=2.5, mu=1.0, theta_high=0.8, theta_low=0.3, c=4),
     "erlang_a_priority_service_level": dict(lam_high=1.5, lam_low=2.5, mu=1.0, theta_high=0.8, theta_low=0.3, c=4, t=0.7),
     "erlang_a_servers": dict(lam=10.0, mu=1.0, theta=0.5, max_abandon=0.05),

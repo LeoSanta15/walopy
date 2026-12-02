@@ -130,6 +130,9 @@ def test_el_catalogo_es_contiene_todas_las_claves_de_la_base_con_su_texto():
 
 # Textos añadidos después de v0.3.0 (no están en la línea base congelada): una clave nueva debe declararse aquí a propósito.
 AÑADIDAS_TRAS_V030 = {
+    # 0.6.1: turnos con objetivo de servicio del día
+    "staffing.error.demasiadas_variables",
+    "staffing.etiqueta.summary.comparacion",
     # 0.6.0: dotación con demanda variable (staffing)
     "staffing.etiqueta.turno_defecto",
     "staffing.aviso.limite_de_tiempo",
