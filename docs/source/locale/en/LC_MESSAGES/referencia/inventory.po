@@ -1298,3 +1298,50 @@ msgstr "Planned order releases (issued *lead_time* periods before the receipt)."
 msgid "Cantidad total de órdenes planificadas cuya liberación debió ocurrir antes del periodo 1 (el lead time no cabe en el horizonte); no aparece en ``planned_releases``."
 msgstr "Total quantity of planned orders whose release should have occurred before period 1 (the lead time does not fit in the horizon); it does not appear in ``planned_releases``."
 
+msgid "Cada diccionario debe contener:"
+msgstr "Each dictionary must contain:"
+
+msgid "``demand`` (float) — demanda anual Di."
+msgstr "``demand`` (float) — annual demand Di."
+
+msgid "``ordering_cost`` (float) — costo de preparación u ordenar Ki."
+msgstr "``ordering_cost`` (float) — setup or ordering cost Ki."
+
+msgid "``holding_cost`` (float) — costo de mantener por unidad y año hi."
+msgstr "``holding_cost`` (float) — holding cost per unit per year hi."
+
+msgid "Claves opcionales:"
+msgstr "Optional keys:"
+
+msgid "``unit_value`` (float) — valor unitario vi para calcular la inversión (por defecto 1)."
+msgstr "``unit_value`` (float) — unit value vi used to compute the investment (default 1)."
+
+msgid "``name`` (str) — etiqueta del artículo (por defecto ``'I1'``, ``'I2'``, …)."
+msgstr "``name`` (str) — label of the item (default ``'I1'``, ``'I2'``, …)."
+
+msgid "``demand_std`` (float) — desviación estándar de la demanda por unidad de tiempo (o del error de pronóstico, si la demanda se pronostica)."
+msgstr "``demand_std`` (float) — standard deviation of demand per unit of time (or of the forecast error, if demand is forecast)."
+
+msgid "``lead_time`` (float) — tiempo de entrega de reposición (misma unidad de tiempo)."
+msgstr "``lead_time`` (float) — replenishment lead time (same time unit)."
+
+msgid "``lead_time_std`` (float) — desviación estándar del tiempo de entrega (por defecto 0)."
+msgstr "``lead_time_std`` (float) — standard deviation of the lead time (default 0)."
+
+msgid "``demand_rate`` (float) — demanda media por unidad de tiempo; sirve para calcular el punto de reorden r = D·L + SS (por defecto: se omite)."
+msgstr "``demand_rate`` (float) — mean demand per unit of time; used to compute the reorder point r = D·L + SS (default: omitted)."
+
+msgid "``unit_value`` (float) — valor unitario para la inversión (por defecto 1)."
+msgstr "``unit_value`` (float) — unit value for the investment (default 1)."
+
+msgid "Cada diccionario debe aportar el coeficiente de variación de una de dos formas:"
+msgstr "Each dictionary must give the coefficient of variation in one of two ways:"
+
+msgid "``'cv'`` directamente, **o**"
+msgstr "``'cv'`` directly, **or**"
+
+msgid "``'demand_std'`` **+** (``'demand_mean'`` o ``'demand_rate'``)."
+msgstr "``'demand_std'`` **+** (``'demand_mean'`` or ``'demand_rate'``)."
+
+msgid "Clave opcional ``'name'``."
+msgstr "Optional key ``'name'``."

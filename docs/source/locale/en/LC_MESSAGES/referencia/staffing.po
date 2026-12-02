@@ -1,0 +1,429 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C)
+# This file is distributed under the same license as the walopy package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: walopy \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 17:55+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/referencia/staffing.rst:2
+msgid "Dotación con demanda variable (staffing)"
+msgstr "Staffing with variable demand (staffing)"
+
+#: ../../source/referencia/staffing.rst:4
+msgid "Módulo ``walopy.staffing``. Todos los símbolos se importan también desde ``walopy``. Evaluación por intervalo (SIPP), dotación por intervalo o para el día, cobertura con turnos (programa entero con ``scipy.optimize.milp``) y simulación del día."
+msgstr "Module ``walopy.staffing``. All the symbols are also importable from ``walopy``. Per-interval evaluation (SIPP), staffing per interval or for the whole day, shift coverage (an integer program with ``scipy.optimize.milp``) and simulation of the day."
+
+#: ../../source/referencia/staffing.rst:8
+msgid "Funciones"
+msgstr "Functions"
+
+#: of walopy.staffing.erlang_a_intervals:1
+msgid "Indicadores de cada intervalo del día con los agentes dados, tratando cada intervalo como estacionario (SIPP)."
+msgstr "Indicators of each interval of the day with the given agents, treating each interval as stationary (SIPP)."
+
+#: of walopy.staffing.erlang_a_intervals:3
+msgid "Para cada intervalo se aplica Erlang A (``erlang_a`` con una clase, ``erlang_a_classes`` con varias) con la tasa de ese intervalo y sus agentes, como si el sistema hubiera llegado al equilibrio. Es rápido y exacto *para ese supuesto*; ignora que la cola de un intervalo pasa al siguiente (justo después de un pico el abandono real es mayor): para medir ese error, simula el día con ``monte_carlo_erlang_a_intervals``."
+msgstr "Erlang A (``erlang_a`` with one class, ``erlang_a_classes`` with several) is applied to each interval with that interval's rate and agents, as if the system had reached equilibrium. It is fast and exact *for that assumption*; it ignores that the queue of one interval carries over to the next (right after a peak the real abandonment is higher): to measure that error, simulate the day with ``monte_carlo_erlang_a_intervals``."
+
+#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
+msgid "Parameters"
+msgstr "Parameters"
+
+#: of walopy.staffing.erlang_a_intervals:7
+msgid "Demanda: una lista con la tasa de llegadas de cada intervalo, una lista de listas (una fila por intervalo, una columna por clase, de mayor a menor prioridad, hasta 6) o una función de t que devuelve una tasa (o una por clase). Con una función hay que dar ``n_intervals``; la tasa de cada intervalo es el promedio de la función en él. Un intervalo sin llegadas no necesita agentes."
+msgstr "Demand: a list with the arrival rate of each interval, a list of lists (one row per interval, one column per class, from highest to lowest priority, up to 6) or a function of t that returns a rate (or one per class). With a function, ``n_intervals`` must be given; the rate of each interval is the average of the function over it. An interval without arrivals needs no agents."
+
+#: of walopy.staffing.erlang_a_intervals:11 walopy.staffing.erlang_a_intervals:13
+msgid "Tasas de servicio y de abandono (número común o uno por clase), en la unidad de tiempo de ``lam``."
+msgstr "Service and abandonment rates (a common number or one per class), in the time unit of ``lam``."
+
+#: of walopy.staffing.erlang_a_intervals:15
+msgid "Agentes de cada intervalo (un entero para todos, o uno por intervalo; 0 es válido: todas las llegadas abandonan)."
+msgstr "Agents of each interval (one integer for all, or one per interval; 0 is valid: all arrivals abandon)."
+
+#: of walopy.staffing.erlang_a_intervals:17
+msgid "Duración de cada intervalo en esa misma unidad de tiempo (por defecto 1)."
+msgstr "Duration of each interval in that same time unit (1 by default)."
+
+#: of walopy.staffing.erlang_a_intervals:19
+msgid "Número de intervalos (obligatorio si ``lam`` es una función)."
+msgstr "Number of intervals (required if ``lam`` is a function)."
+
+#: of walopy.staffing.erlang_a_intervals:21
+msgid "Si se indica, calcula también el nivel de servicio: fracción atendida esperando como máximo *t*."
+msgstr "If given, also computes the service level: fraction served after waiting at most *t*."
+
+#: of walopy.staffing.erlang_a_intervals:23
+msgid "``'auto'`` (por defecto): modelo exacto donde llega y, si no (más de 3 clases, μ distintos con más de 2, o un intervalo demasiado grande), simulación estacionaria; ``'exact'`` o ``'simulation'`` para forzarlo."
+msgstr "``'auto'`` (the default): the exact model where it reaches and, otherwise (more than 3 classes, different μ with more than 2, or an interval that is too large), stationary simulation; ``'exact'`` or ``'simulation'`` to force it."
+
+#: of walopy.staffing.erlang_a_intervals:26 walopy.staffing.erlang_a_intervals:27 walopy.staffing.erlang_a_intervals:28
+msgid "Tamaño, réplicas y semilla de la simulación estacionaria cuando se usa."
+msgstr "Size, replications and seed of the stationary simulation when it is used."
+
+#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
+msgid "Returns"
+msgstr "Returns"
+
+#: of walopy.staffing.erlang_a_intervals:30
+msgid "Indicadores por intervalo y del día (ponderados por las llegadas)."
+msgstr "Indicators per interval and for the day (weighted by arrivals)."
+
+#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
+msgid "Return type"
+msgstr "Return type"
+
+#: of walopy.staffing.erlang_a_intervals walopy.staffing.erlang_a_intervals_servers walopy.staffing.monte_carlo_erlang_a_intervals walopy.staffing.plan_shifts
+msgid "Raises"
+msgstr "Raises"
+
+#: of walopy.staffing.erlang_a_intervals:33
+msgid "Si la demanda tiene tasas negativas o no finitas o ninguna llegada, si ``lam``, ``servers`` o ``n_intervals`` no cuadran, si hay más de 6 clases o 10 000 intervalos, o si ``method`` no es válido. También los de ``erlang_a_classes``."
+msgstr "If the demand has negative or non-finite rates or no arrivals, if ``lam``, ``servers`` or ``n_intervals`` do not match, if there are more than 6 classes or 10 000 intervals, or if ``method`` is not valid. Also those of ``erlang_a_classes``."
+
+#: of walopy.staffing.erlang_a_intervals:34
+msgid "Si un argumento no es numérico o ``servers`` no son enteros."
+msgstr "If an argument is not numeric or ``servers`` are not integers."
+
+#: of walopy.staffing.erlang_a_intervals:37 walopy.staffing.erlang_a_intervals_servers:41 walopy.staffing.monte_carlo_erlang_a_intervals:38 walopy.staffing.plan_shifts:47
+msgid "Examples"
+msgstr "Examples"
+
+#: of walopy.staffing.erlang_a_intervals_servers:1
+msgid "Agentes mínimos de cada intervalo del día para cumplir los objetivos de servicio (cada intervalo estacionario, SIPP)."
+msgstr "Minimum agents of each interval of the day to meet the service objectives (each interval stationary, SIPP)."
+
+#: of walopy.staffing.erlang_a_intervals_servers:3
+msgid "Con ``objective='interval'`` (por defecto) cada intervalo cumple **por sí mismo** todos los objetivos: es lo que hace ``erlang_a_servers`` (una clase) o ``erlang_a_classes_servers`` (varias) con la tasa de ese intervalo. Con ``objective='daily'`` los objetivos se exigen al **día completo**: P(abandono) y nivel de servicio de cada clase ponderados por sus llegadas y P(esperar) ponderada por todas; así se puede compensar un intervalo flojo con otro holgado y se gastan menos agentes. Se resuelve por análisis marginal (se añade el agente que más reduce el incumplimiento diario y se podan los que sobran), óptimo cuando los indicadores son convexos en el número de agentes, lo habitual; el resultado es mínimo en el sentido de que no se puede quitar ningún agente. La dotación diaria con varias clases evalúa muchos tamaños con el modelo de ``erlang_a_classes`` (o simulación): es la opción lenta."
+msgstr "With ``objective='interval'`` (the default) each interval meets all the objectives **by itself**: it is what ``erlang_a_servers`` (one class) or ``erlang_a_classes_servers`` (several) does with that interval's rate. With ``objective='daily'`` the objectives are required of the **whole day**: P(abandonment) and service level of each class weighted by its arrivals and P(wait) weighted by all of them; a weak interval can thus be traded against a comfortable one and fewer agents are used. It is solved by marginal analysis (the agent that most reduces the daily shortfall is added and the surplus ones are pruned), optimal when the indicators are convex in the number of agents, which is the usual case; the result is minimal in the sense that no agent can be removed. The daily staffing with several classes evaluates many sizes with the ``erlang_a_classes`` model (or simulation): it is the slow option."
+
+#: of walopy.staffing.erlang_a_intervals_servers:10 walopy.staffing.erlang_a_intervals_servers:11 walopy.staffing.erlang_a_intervals_servers:12 walopy.staffing.erlang_a_intervals_servers:13 walopy.staffing.erlang_a_intervals_servers:14 walopy.staffing.monte_carlo_erlang_a_intervals:12 walopy.staffing.monte_carlo_erlang_a_intervals:13 walopy.staffing.monte_carlo_erlang_a_intervals:14 walopy.staffing.monte_carlo_erlang_a_intervals:15 walopy.staffing.monte_carlo_erlang_a_intervals:16 walopy.staffing.monte_carlo_erlang_a_intervals:17
+msgid "Igual que en ``erlang_a_intervals``."
+msgstr "As in ``erlang_a_intervals``."
+
+#: of walopy.staffing.erlang_a_intervals_servers:15
+msgid "Máxima probabilidad de abandono, en (0, 1): un número para todas las clases o una secuencia con uno por clase (``None`` donde no hay objetivo)."
+msgstr "Maximum probability of abandonment, in (0, 1): one number for all classes or a sequence with one per class (``None`` where there is no target)."
+
+#: of walopy.staffing.erlang_a_intervals_servers:17
+msgid "Máxima probabilidad de que quien llega (de cualquier clase) tenga que esperar, en (0, 1)."
+msgstr "Maximum probability that an arrival (of any class) has to wait, in (0, 1)."
+
+#: of walopy.staffing.erlang_a_intervals_servers:19
+msgid "Mínimo nivel de servicio, en (0, 1), en el mismo formato que ``max_abandon``. Requiere ``t``."
+msgstr "Minimum service level, in (0, 1), in the same format as ``max_abandon``. Requires ``t``."
+
+#: of walopy.staffing.erlang_a_intervals_servers:21
+msgid "Tiempo de espera del nivel de servicio (≥ 0)."
+msgstr "Waiting time of the service level (≥ 0)."
+
+#: of walopy.staffing.erlang_a_intervals_servers:23
+msgid "``'interval'`` (cada intervalo cumple) o ``'daily'`` (cumple el día completo)."
+msgstr "``'interval'`` (each interval meets them) or ``'daily'`` (the whole day meets them)."
+
+#: of walopy.staffing.erlang_a_intervals_servers:25
+msgid "Mínimo de agentes por intervalo (un entero para todos o uno por intervalo; por defecto 0). Un intervalo sin llegadas queda en este mínimo."
+msgstr "Minimum agents per interval (one integer for all or one per interval; 0 by default). An interval without arrivals stays at this minimum."
+
+#: of walopy.staffing.erlang_a_intervals_servers:27
+msgid "Cota superior de agentes por intervalo (por defecto 10 000)."
+msgstr "Upper bound on agents per interval (10 000 by default)."
+
+#: of walopy.staffing.erlang_a_intervals_servers:29 walopy.staffing.erlang_a_intervals_servers:30 walopy.staffing.erlang_a_intervals_servers:31 walopy.staffing.erlang_a_intervals_servers:32
+msgid "Cómo se evalúa cada tamaño en los casos con varias clases: igual que en ``erlang_a_classes_servers``."
+msgstr "How each size is evaluated in the cases with several classes: as in ``erlang_a_classes_servers``."
+
+#: of walopy.staffing.erlang_a_intervals_servers:34
+msgid "Agentes por intervalo, sus indicadores y la suma de agentes × intervalo."
+msgstr "Agents per interval, their indicators and the sum of agents × interval."
+
+#: of walopy.staffing.erlang_a_intervals_servers:37
+msgid "Si no se indica ningún objetivo, si un objetivo está fuera de (0, 1) o no tiene uno por clase, si ``min_service_level`` se da sin ``t``, si ``objective`` o ``method`` no son válidos o si ni con ``c_max`` agentes se cumplen. También los de ``erlang_a_intervals``."
+msgstr "If no target is given, a target is outside (0, 1) or does not have one per class, ``min_service_level`` is given without ``t``, ``objective`` or ``method`` are not valid, or the targets are not met even with ``c_max`` agents. Also those of ``erlang_a_intervals``."
+
+#: of walopy.staffing.erlang_a_intervals_servers:38
+msgid "Si un argumento no es numérico o una secuencia contiene valores que no lo son."
+msgstr "If an argument is not numeric or a sequence contains values that are not."
+
+#: of walopy.staffing.plan_shifts:1
+msgid "Cubre los agentes requeridos de cada intervalo con turnos, al menor costo (programa entero, ``scipy.optimize.milp``)."
+msgstr "Covers the agents required in each interval with shifts, at minimum cost (an integer program, ``scipy.optimize.milp``)."
+
+#: of walopy.staffing.plan_shifts:3
+msgid "Elige cuántas personas asignar a cada turno candidato para que, en todos los intervalos, las que están trabajando (sin contar sus descansos) sean al menos las requeridas; entre los planes de menor costo, elige el de menos personas. Todas las posiciones se miden en intervalos (con intervalos de 30 minutos, un turno de 8 horas dura 16). Los turnos candidatos se dan a mano con ``shifts`` y/o se generan con ``shift_length`` (una duración o varias), todos los inicios posibles (o los de ``starts``), descansos fijos (``breaks``) y un descanso flexible dentro de una ventana (``break_window``)."
+msgstr "Chooses how many people to assign to each candidate shift so that, in every interval, those working (not counting their breaks) are at least those required; among the plans of minimum cost, it chooses the one with the fewest people. All positions are measured in intervals (with 30-minute intervals, an 8-hour shift lasts 16). Candidate shifts are given by hand with ``shifts`` and/or generated with ``shift_length`` (one duration or several), every possible start (or those of ``starts``), fixed breaks (``breaks``) and a flexible break within a window (``break_window``)."
+
+#: of walopy.staffing.plan_shifts:8
+msgid "Agentes requeridos de cada intervalo (por ejemplo, ``erlang_a_intervals_servers(...).servers``), o directamente ese resultado."
+msgstr "Agents required in each interval (for example, ``erlang_a_intervals_servers(...).servers``), or that result directly."
+
+#: of walopy.staffing.plan_shifts:10
+msgid "Turnos candidatos: cada uno es ``(inicio, duración)`` o un diccionario con ``start``, ``length`` y, si se quiere, ``breaks`` (intervalos de descanso relativos al inicio), ``cost`` (por persona), ``max`` (personas como máximo) y ``name``."
+msgstr "Candidate shifts: each one is ``(start, length)`` or a dictionary with ``start``, ``length`` and, if wanted, ``breaks`` (break intervals relative to the start), ``cost`` (per person), ``max`` (people at most) and ``name``."
+
+#: of walopy.staffing.plan_shifts:13
+msgid "Genera turnos de esas duraciones que empiezan en cada intervalo donde caben (o en los de ``starts``)."
+msgstr "Generates shifts of those lengths that start at every interval where they fit (or at those of ``starts``)."
+
+#: of walopy.staffing.plan_shifts:15
+msgid "Intervalos de inicio permitidos para los turnos generados (por defecto, todos)."
+msgstr "Allowed start intervals for the generated shifts (all by default)."
+
+#: of walopy.staffing.plan_shifts:17
+msgid "Descansos fijos de los turnos generados: intervalos relativos al inicio, en los que la persona no cubre."
+msgstr "Fixed breaks of the generated shifts: intervals relative to the start, in which the person does not cover."
+
+#: of walopy.staffing.plan_shifts:19
+msgid "``(primero, último)``: cada turno generado lleva además un descanso que puede empezar en cualquier intervalo relativo de esa ventana (se generan todas las variantes)."
+msgstr "``(first, last)``: each generated shift also carries a break that can start at any relative interval of that window (all the variants are generated)."
+
+#: of walopy.staffing.plan_shifts:21
+msgid "Duración en intervalos del descanso flexible (por defecto 1)."
+msgstr "Length in intervals of the flexible break (1 by default)."
+
+#: of walopy.staffing.plan_shifts:23
+msgid "Si ``True``, el día es circular: un turno puede pasar de la última a la primera posición (turnos de noche que cruzan la medianoche)."
+msgstr "If ``True``, the day is circular: a shift can go from the last position to the first (night shifts that cross midnight)."
+
+#: of walopy.staffing.plan_shifts:25 walopy.staffing.plan_shifts:27
+msgid "Costo de un turno generado: ``fixed_cost`` + ``cost_per_interval`` × intervalos pagados (todos menos los descansos, salvo ``paid_breaks=True``)."
+msgstr "Cost of a generated shift: ``fixed_cost`` + ``cost_per_interval`` × paid intervals (all but the breaks, unless ``paid_breaks=True``)."
+
+#: of walopy.staffing.plan_shifts:29
+msgid "Si los descansos se pagan (por defecto no)."
+msgstr "Whether breaks are paid (not by default)."
+
+#: of walopy.staffing.plan_shifts:31
+msgid "Máximo de personas por turno candidato."
+msgstr "Maximum people per candidate shift."
+
+#: of walopy.staffing.plan_shifts:33
+msgid "Máximo de personas en total."
+msgstr "Maximum people in total."
+
+#: of walopy.staffing.plan_shifts:35
+msgid "Si se indica, se permite no cubrir lo requerido con este costo por agente faltante en un intervalo; sin ella, la cobertura es obligatoria."
+msgstr "If given, it is allowed not to cover what is required at this cost per missing agent in an interval; without it, coverage is mandatory."
+
+#: of walopy.staffing.plan_shifts:37
+msgid "Segundos máximos del solver; si se agota se devuelve la mejor solución hallada con ``status='time_limit'``."
+msgstr "Maximum seconds of the solver; if it runs out, the best solution found is returned with ``status='time_limit'``."
+
+#: of walopy.staffing.plan_shifts:40
+msgid "Los turnos con sus personas, la cobertura por intervalo y el costo."
+msgstr "The shifts with their people, the coverage per interval and the cost."
+
+#: of walopy.staffing.plan_shifts:43
+msgid "Si no hay turnos candidatos o alguno no cabe en el día, si un intervalo requerido no lo cubre ningún turno o el problema es inviable (por ejemplo, con ``max_agents``), o si algún argumento está fuera de su dominio."
+msgstr "If there are no candidate shifts or one does not fit in the day, if a required interval is covered by no shift or the problem is infeasible (for example, with ``max_agents``), or if an argument is outside its domain."
+
+#: of walopy.staffing.plan_shifts:44
+msgid "Si un argumento no es del tipo esperado."
+msgstr "If an argument is not of the expected type."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:1
+msgid "Simula días completos con demanda y agentes que cambian por intervalo, y mide lo que el enfoque SIPP no ve: el arrastre de la cola entre intervalos."
+msgstr "Simulates whole days with demand and agents that change by interval, and measures what the SIPP approach does not see: the queue carried between intervals."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:3
+msgid "Cada réplica es un día: llegadas de Poisson **no homogéneas** (tasa constante dentro de cada intervalo, por clase), prioridad no expropiativa, abandono en cola y los agentes de cada intervalo (al bajar la dotación, quien está en servicio termina su llamada). Cada estimación trae el semiancho de su intervalo de confianza del 95 % (t de Student sobre los días). Es lo que hay que usar para comprobar una dotación o un plan de turnos: justo después de un pico, o cuando los agentes bajan, el abandono real supera al de ``erlang_a_intervals``."
+msgstr "Each replication is a day: **non-homogeneous** Poisson arrivals (constant rate within each interval, per class), non-preemptive priority, abandonment in the queue and the agents of each interval (when the staffing drops, whoever is in service finishes their call). Each estimate comes with the half-width of its 95 % confidence interval (Student t over the days). It is what to use to check a staffing or a shift plan: right after a peak, or when agents drop, the real abandonment exceeds that of ``erlang_a_intervals``."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:8
+msgid "Con ``warm_days`` > 0 cada día va precedido de esos días descartados con la misma demanda y dotación (un régimen periódico: el día empieza con la cola y los servicios que dejó el anterior); por defecto el día empieza vacío (el centro abre). ``service`` y ``patience`` admiten las mismas distribuciones que ``monte_carlo_erlang_a``."
+msgstr "With ``warm_days`` > 0 each day is preceded by that many discarded days with the same demand and staffing (a periodic regime: the day starts with the queue and the calls left by the previous one); by default the day starts empty (the center opens). ``service`` and ``patience`` accept the same distributions as ``monte_carlo_erlang_a``."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:18
+msgid "Días simulados (≥ 2, por defecto 200)."
+msgstr "Simulated days (≥ 2, 200 by default)."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:20
+msgid "Días previos descartados antes de cada día medido (0 a 30; por defecto 0)."
+msgstr "Preceding days discarded before each measured day (0 to 30; 0 by default)."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:22
+msgid "Si se indica, estima también el nivel de servicio."
+msgstr "If given, also estimates the service level."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:24
+msgid "Semilla (entero ≥ 0) para reproducir el resultado."
+msgstr "Seed (integer ≥ 0) to reproduce the result."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:26 walopy.staffing.monte_carlo_erlang_a_intervals:28
+msgid "Distribución del servicio y de la paciencia, como en ``monte_carlo_erlang_a``."
+msgstr "Distribution of the service and of the patience, as in ``monte_carlo_erlang_a``."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:31
+msgid "Por intervalo y para el día: P(abandono), Wq, P(esperar) y, con ``t``, nivel de servicio, con su semiancho; y lo mismo por clase."
+msgstr "Per interval and for the day: P(abandonment), Wq, P(wait) and, with ``t``, service level, with their half-width; and the same per class."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:34
+msgid "Si la demanda o los agentes no cuadran, si ``n_replications`` < 2, ``warm_days`` está fuera de 0 a 30, ``seed`` es negativa o el total de llegadas esperadas supera 50 000 000. También si una distribución es inválida."
+msgstr "If the demand or the agents do not match, if ``n_replications`` < 2, ``warm_days`` is outside 0 to 30, ``seed`` is negative or the total of expected arrivals exceeds 50 000 000. Also if a distribution is invalid."
+
+#: of walopy.staffing.monte_carlo_erlang_a_intervals:35
+msgid "Si un argumento no es numérico, ``seed`` no es un entero o ``servers`` no son enteros."
+msgstr "If an argument is not numeric, ``seed`` is not an integer or ``servers`` are not integers."
+
+#: ../../source/referencia/staffing.rst:19
+msgid "Clases de resultado"
+msgstr "Result classes"
+
+#: of walopy.staffing.IntervalResult:1
+msgid "Indicadores de cada intervalo (tratado como estacionario) y del día, con los agentes dados por intervalo."
+msgstr "Indicators of each interval (treated as stationary) and of the day, with the agents given per interval."
+
+#: ../../source/referencia/staffing.rst
+msgid "Variables"
+msgstr "Variables"
+
+#: of walopy.staffing.IntervalResult:3
+msgid "Duración de cada intervalo (en la misma unidad de tiempo que 1/μ y 1/θ)."
+msgstr "Duration of each interval (in the same time unit as 1/μ and 1/θ)."
+
+#: of walopy.staffing.IntervalResult:5
+msgid "Tasa de llegada por intervalo y clase (matriz n × K)."
+msgstr "Arrival rate per interval and class (n × K matrix)."
+
+#: of walopy.staffing.IntervalResult:7 walopy.staffing.IntervalSimulationResult:7 walopy.staffing.IntervalStaffingResult:3
+msgid "Agentes de cada intervalo."
+msgstr "Agents of each interval."
+
+#: of walopy.staffing.IntervalResult:9 walopy.staffing.IntervalSimulationResult:11
+msgid "Tiempo de espera del nivel de servicio."
+msgstr "Waiting time of the service level."
+
+#: of walopy.staffing.IntervalResult:11
+msgid "Por intervalo: ``interval``, ``start``, ``end``, ``lam`` (por clase), ``servers``, ``load`` (Erlangs ofrecidos Σ λₖ/μₖ), ``p_wait``, ``p_abandon`` (por clase), ``service_level`` (por clase, con ``t``) y ``method`` (``'exact'`` o ``'simulation'``). Sin llegadas los indicadores son NaN."
+msgstr "Per interval: ``interval``, ``start``, ``end``, ``lam`` (per class), ``servers``, ``load`` (offered Erlangs Σ λₖ/μₖ), ``p_wait``, ``p_abandon`` (per class), ``service_level`` (per class, with ``t``) and ``method`` (``'exact'`` or ``'simulation'``). Without arrivals the indicators are NaN."
+
+#: of walopy.staffing.IntervalResult:14
+msgid "Indicadores del día ponderados por las llegadas: ``arrivals``, ``p_wait``, ``p_abandon``, ``service_level``, ``classes`` (por clase), ``agent_intervals`` (Σ agentes) y ``agent_time`` (Σ agentes × duración)."
+msgstr "Indicators of the day weighted by arrivals: ``arrivals``, ``p_wait``, ``p_abandon``, ``service_level``, ``classes`` (per class), ``agent_intervals`` (Σ agents) and ``agent_time`` (Σ agents × duration)."
+
+#: of walopy.staffing.IntervalResult.to_frame:1
+msgid "Una fila por intervalo; con varias clases, también la P(abandono) de cada una."
+msgstr "One row per interval; with several classes, also the P(abandonment) of each."
+
+#: of walopy.staffing.IntervalStaffingResult:1
+msgid "Dotación mínima por intervalo y sus indicadores."
+msgstr "Minimum staffing per interval and its indicators."
+
+#: of walopy.staffing.IntervalStaffingResult:5
+msgid "``'interval'`` (cada intervalo cumple los objetivos) o ``'daily'`` (los cumple el día completo)."
+msgstr "``'interval'`` (each interval meets the targets) or ``'daily'`` (the whole day meets them)."
+
+#: of walopy.staffing.IntervalStaffingResult:7
+msgid "Indicadores de esa dotación (por intervalo y del día)."
+msgstr "Indicators of that staffing (per interval and for the day)."
+
+#: of walopy.staffing.IntervalStaffingResult:9
+msgid "Los objetivos pedidos: ``max_abandon`` y ``min_service_level`` (por clase), ``max_wait_prob`` y ``t``."
+msgstr "The requested targets: ``max_abandon`` and ``min_service_level`` (per class), ``max_wait_prob`` and ``t``."
+
+#: of walopy.staffing.IntervalStaffingResult:11
+msgid "Suma de agentes de todos los intervalos (agentes × intervalo), a minimizar."
+msgstr "Sum of the agents of all intervals (agents × interval), to be minimized."
+
+#: of walopy.staffing.IntervalStaffingResult.to_frame:1
+msgid "La tabla de ``evaluation`` (una fila por intervalo)."
+msgstr "The table of ``evaluation`` (one row per interval)."
+
+#: of walopy.staffing.ShiftPlanResult:1
+msgid "Plan de turnos que cubre los agentes requeridos de cada intervalo con el menor costo."
+msgstr "Shift plan that covers the agents required in each interval at minimum cost."
+
+#: of walopy.staffing.ShiftPlanResult:3
+msgid "Los turnos con al menos un agente: ``name``, ``start`` (intervalo de inicio), ``length``, ``breaks`` (intervalos de descanso, relativos al inicio), ``cost`` (por agente) y ``agents``."
+msgstr "The shifts with at least one agent: ``name``, ``start`` (start interval), ``length``, ``breaks`` (break intervals, relative to the start), ``cost`` (per agent) and ``agents``."
+
+#: of walopy.staffing.ShiftPlanResult:6
+msgid "Agentes trabajando en cada intervalo."
+msgstr "Agents working in each interval."
+
+#: of walopy.staffing.ShiftPlanResult:8
+msgid "Los agentes requeridos de cada intervalo."
+msgstr "The agents required in each interval."
+
+#: of walopy.staffing.ShiftPlanResult:10
+msgid "Por intervalo, los agentes de más y los que faltan (solo hay faltantes con ``shortfall_penalty``)."
+msgstr "Per interval, the surplus agents and those missing (shortfalls only occur with ``shortfall_penalty``)."
+
+#: of walopy.staffing.ShiftPlanResult:12
+msgid "Agentes (personas) del plan."
+msgstr "Agents (people) of the plan."
+
+#: of walopy.staffing.ShiftPlanResult:14
+msgid "Costo total (turnos y, si se pidió, penalización de faltantes)."
+msgstr "Total cost (shifts and, if requested, shortfall penalty)."
+
+#: of walopy.staffing.ShiftPlanResult:16
+msgid "``'optimal'`` o ``'time_limit'`` (la mejor solución hallada en el tiempo dado)."
+msgstr "``'optimal'`` or ``'time_limit'`` (the best solution found in the given time)."
+
+#: of walopy.staffing.ShiftPlanResult.to_frame:1
+msgid "Una fila por turno usado."
+msgstr "One row per shift used."
+
+#: of walopy.staffing.ShiftPlanResult.coverage_frame:1
+msgid "Una fila por intervalo: requeridos, cubiertos, sobrantes y faltantes."
+msgstr "One row per interval: required, covered, surplus and shortfall."
+
+#: of walopy.staffing.IntervalSimulationResult:1
+msgid "Indicadores simulados de cada intervalo del día y del día completo, con intervalos de confianza del 95 %."
+msgstr "Simulated indicators of each interval of the day and of the whole day, with 95 % confidence intervals."
+
+#: of walopy.staffing.IntervalSimulationResult:3
+msgid "Duración de cada intervalo."
+msgstr "Duration of each interval."
+
+#: of walopy.staffing.IntervalSimulationResult:5
+msgid "Tasas de llegada por intervalo y clase (n × K)."
+msgstr "Arrival rates per interval and class (n × K)."
+
+#: of walopy.staffing.IntervalSimulationResult:9
+msgid "Días simulados y días previos descartados."
+msgstr "Simulated days and discarded preceding days."
+
+#: of walopy.staffing.IntervalSimulationResult:13
+msgid "Por intervalo: ``interval``, ``start``, ``end``, ``lam``, ``servers``, ``arrivals`` (promedio por día), ``p_wait``, ``p_abandon``, ``Wq`` y, con ``t``, ``service_level`` (de todas las clases), cada uno con su ``_halfwidth``, y ``classes`` con los mismos por clase (``p_abandon``, ``Wq``, ``service_level``)."
+msgstr "Per interval: ``interval``, ``start``, ``end``, ``lam``, ``servers``, ``arrivals`` (average per day), ``p_wait``, ``p_abandon``, ``Wq`` and, with ``t``, ``service_level`` (of all classes), each one with its ``_halfwidth``, and ``classes`` with the same per class (``p_abandon``, ``Wq``, ``service_level``)."
+
+#: of walopy.staffing.IntervalSimulationResult:16
+msgid "Lo mismo para el día completo: ``arrivals``, ``p_wait``, ``p_abandon``, ``Wq``, ``service_level`` (con sus semianchos), ``classes``, ``agent_intervals`` y ``agent_time``."
+msgstr "The same for the whole day: ``arrivals``, ``p_wait``, ``p_abandon``, ``Wq``, ``service_level`` (with their half-widths), ``classes``, ``agent_intervals`` and ``agent_time``."
+
+#: of walopy.staffing.IntervalSimulationResult:19
+msgid "Distribución de las llegadas (siempre Poisson no homogénea), el servicio y la paciencia de cada clase."
+msgstr "Distribution of the arrivals (always non-homogeneous Poisson), the service and the patience of each class."
+
+#: of walopy.staffing.IntervalSimulationResult.to_frame:1
+msgid "Una fila por intervalo: cada estimación seguida de su semiancho."
+msgstr "One row per interval: each estimate followed by its half-width."
+
+#~ msgid "Si la demanda tiene tasas negativas o no finitas o ninguna llegada, si ``lam``, ``servers`` o ``n_intervals`` no cuadran, si hay más de 6 clases o     10 000 intervalos, o si ``method`` no es válido. También los de ``erlang_a_classes``."
+#~ msgstr ""
+
+#~ msgid "Si no se indica ningún objetivo, si un objetivo está fuera de (0, 1) o no tiene uno por clase, si ``min_service_level`` se da sin ``t``, si     ``objective`` o ``method`` no son válidos o si ni con ``c_max`` agentes se cumplen. También los de ``erlang_a_intervals``."
+#~ msgstr ""
+
+#~ msgid "Si no hay turnos candidatos o alguno no cabe en el día, si un intervalo requerido no lo cubre ningún turno o el problema es infeasible (por ejemplo, con     ``max_agents``), o si algún argumento está fuera de su dominio."
+#~ msgstr ""
+
+#~ msgid "Si la demanda o los agentes no cuadran, si ``n_replications`` < 2, ``warm_days`` está fuera de 0 a 30, ``seed`` es negativa o el total de llegadas     esperadas supera 50 000 000. También si una distribución es inválida."
+#~ msgstr ""
+

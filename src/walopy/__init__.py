@@ -170,8 +170,6 @@ from .scheduling import (
     neh_flowshop,
     schedule_single,
 )
-
-# Solvers
 from .solver import (
     OptimizeResult,
     SolverResult,
@@ -184,7 +182,19 @@ from .solver import (
     solve_servers,
 )
 
-__version__ = "0.5.0"  # fuente única de la versión; pyproject.toml la lee con [tool.setuptools.dynamic]
+# Solvers
+from .staffing import (
+    IntervalResult,
+    IntervalSimulationResult,
+    IntervalStaffingResult,
+    ShiftPlanResult,
+    erlang_a_intervals,
+    erlang_a_intervals_servers,
+    monte_carlo_erlang_a_intervals,
+    plan_shifts,
+)
+
+__version__ = "0.6.0"  # fuente única de la versión; pyproject.toml la lee con [tool.setuptools.dynamic]
 
 __all__ = [
     # idioma de los textos
@@ -314,6 +324,15 @@ __all__ = [
     "xyz_analysis",
     "abc_xyz",
     "mrp",
+    # staffing
+    "IntervalResult",
+    "IntervalStaffingResult",
+    "IntervalSimulationResult",
+    "ShiftPlanResult",
+    "erlang_a_intervals",
+    "erlang_a_intervals_servers",
+    "monte_carlo_erlang_a_intervals",
+    "plan_shifts",
     # scheduling
     "JobSchedule",
     "ScheduleResult",

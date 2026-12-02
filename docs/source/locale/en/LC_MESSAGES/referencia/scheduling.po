@@ -218,3 +218,20 @@ msgstr "``machine_schedules[m_idx][j]``: dictionary ``{name, start, end}`` of th
 msgid "Devuelve un DataFrame de Gantt con inicio y fin por máquina para cada trabajo."
 msgstr "Returns a Gantt DataFrame with the start and finish per machine for each job."
 
+msgid "Regla de despacho:"
+msgstr "Dispatching rule:"
+
+msgid "``'SPT'``  Menor tiempo de proceso primero — minimiza ΣCj."
+msgstr "``'SPT'``  Shortest processing time first — minimizes ΣCj."
+
+msgid "``'EDD'``  Fecha de entrega más próxima primero — minimiza el retraso máximo."
+msgstr "``'EDD'``  Earliest due date first — minimizes the maximum lateness."
+
+msgid "``'WSPT'`` SPT ponderado (regla de Smith) — minimiza ΣwjCj."
+msgstr "``'WSPT'`` Weighted SPT (Smith's rule) — minimizes ΣwjCj."
+
+msgid "``'CR'``   Razón crítica — trabajos ordenados por dj / pj."
+msgstr "``'CR'``   Critical ratio — jobs sorted by dj / pj."
+
+msgid "``'FIFO'`` Orden de llegada (referencia)."
+msgstr "``'FIFO'`` First in, first out (reference)."
