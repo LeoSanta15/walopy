@@ -3,8 +3,8 @@
 ## Descripción
 Librería Python de investigación de operaciones: colas, inventarios, scheduling, proyectos (CPM/PERT),
 confiabilidad, OEE, cuellos de botella, break-even y árboles de KPI. Usuarios: ingenieros industriales y
-analistas de operaciones. Sin `scipy`: solo numpy, pandas, matplotlib y plotly (las cuatro son dependencias obligatorias;
-matplotlib y plotly se importan de forma perezosa dentro de las funciones de gráficas).
+analistas de operaciones. Dependencias obligatorias: numpy, pandas, scipy, matplotlib y plotly. `scipy` se usa solo en `plan_shifts` (`scipy.optimize.milp`) y
+matplotlib y plotly solo en las gráficas: las tres se importan de forma perezosa dentro de esas funciones (`import walopy` no las carga).
 
 Python ≥ 3.9 · layout `src/` · versión actual: ver `src/walopy/__init__.py` (`__version__`).
 
@@ -23,6 +23,7 @@ Cifras medidas con `make check`; si cambian, actualiza esta sección con la sali
 ## Mapa del código (`src/walopy/`)
 - `queuing.py`     — M/M/1, M/M/c, M/D/1, M/G/1, G/G/1 (Kingman), ley de Little, helpers `cv2_*`
 - `advanced.py`    — M/M/1/K, M/M/c/K, Erlang-B, Erlang-A (abandono; 1, 2 y K clases; μ por clase con 2; simulación para casos grandes y con distribuciones no exponenciales; dotación mínima con K clases), colas con prioridad, Monte Carlo G/G/1, takt, balance de línea, break-even, PMF/CDF
+- `staffing.py`    — centros de contacto con demanda variable: evaluación por intervalo (SIPP), dotación por intervalo o diaria, turnos (`plan_shifts`, programa entero con scipy) y simulación del día
 - `network.py`     — redes de Jackson
 - `fitting.py`     — ajuste de parámetros de cola desde datos (`fit_from_data`)
 - `solver.py`      — `solve_lam`, `solve_mu`, `solve_servers`, `optimize_servers`, `sensitivity`, `batch_model`, `compare`
@@ -81,7 +82,7 @@ Estado de la prueba de cada regla contra este repo: `docs/retrospectiva/CLAUDE_M
 - **R-03 Español en lo que ve el usuario.** `[test]` Docstrings, mensajes de `ValueError`/`TypeError`/`UserWarning`, columnas de DataFrame, textos de gráficas, README, CHANGELOG y commits van en español. Identificadores y claves de datos en inglés (snake_case; clases en PascalCase); las cabeceras que se muestran (`to_frame()`, `summary()`) se traducen con `.rename(columns=…)` sin tocar las claves. Desde 0.4.0 esos textos viven en el catálogo (`_catalogo_es.py` es el idioma por defecto; ver «Internacionalización») y el español sigue siendo lo que se ve por defecto. Lo comprueban `tests/test_idioma.py` y `tests/test_inventario_i18n.py`.
 - **R-04 Avances incrementales.** `[comando]` Cada versión: construir, probar (suite + wheel en venv limpio), commit, tag `vX.Y.Z` **después** de subir la versión (un tag creado antes produce artefactos viejos y PyPI responde `400 File exists`).
 - **R-05 Una sola fuente de verdad para la versión: el literal `__version__` de `src/walopy/__init__.py`.** `[test]` `pyproject.toml` la lee con `[tool.setuptools.dynamic] version = {attr = "walopy.__version__"}`. **No uses `importlib.metadata.version()` en `__init__.py`:** los metadatos se congelan al instalar y tras subir la versión `__version__` seguiría mostrando la anterior (comprobado). Tras subirla, `make install` refresca los metadatos. Lo comprueba `tests/test_version.py`.
-- **R-06 Dependencias opcionales con mensaje orientativo** `[guía]` (`try/except ImportError` con `pip install walopy[extra]`). Hoy no hay extras: matplotlib y plotly son obligatorias; si se declara un extra, añadir el mensaje y el test con `monkeypatch.setitem(sys.modules, "<dep>", None)`.
+- **R-06 Dependencias opcionales con mensaje orientativo** `[guía]` (`try/except ImportError` con `pip install walopy[extra]`). Hoy no hay extras: scipy, matplotlib y plotly son obligatorias pero se importan de forma perezosa; si se declara un extra, añadir el mensaje y el test con `monkeypatch.setitem(sys.modules, "<dep>", None)`.
 - **R-07 No contaminar estado global.** `[test]` Las gráficas no modifican `matplotlib.rcParams` (`tests/test_plotting.py::test_plot_no_modifica_rcparams`, una por cada gráfica); si una gráfica necesita estilos propios, usar `plt.rc_context({...})`. Warnings temporales con `warnings.catch_warnings()`.
 - **R-08 Validación de entrada centralizada.** `[test]` Todo argumento numérico de usuario pasa por `_utils.py` (finito, positivo, entero, etc.). NaN/inf se rechazan **antes** de comparar: `x <= 0` es `False` para NaN. Los parámetros que dimensionan un cálculo llevan cota (`MAX_*`, `as_int_positive(max=…)`) y las listas de registros se validan (tipo, claves, duplicados). (`tests/test_contrato_entradas.py`)
 - **R-09 Checklist de renombre.** `[comando]` Si se renombra un símbolo o módulo: `grep -rn "nombre_viejo" . --include="*.py" --include="*.md" --include="*.toml" --include="*.yml" --include="*.rst"` y actualizar todo, incluidos `examples/`, el CI, `LICENSE` y este archivo.

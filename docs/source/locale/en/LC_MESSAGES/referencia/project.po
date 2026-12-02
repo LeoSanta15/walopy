@@ -211,3 +211,29 @@ msgstr "Percentile between 0 and 100."
 msgid "P(duración del proyecto ≤ objetivo) mediante aproximación normal (solo PERT)."
 msgstr "P(project duration ≤ target) using a normal approximation (PERT only)."
 
+msgid "Cada diccionario debe tener:"
+msgstr "Each dictionary must have:"
+
+msgid "``'name'``: identificador de la actividad (str)."
+msgstr "``'name'``: activity identifier (str)."
+
+msgid "``'duration'``: tiempo de proceso determinístico (float ≥ 0)."
+msgstr "``'duration'``: deterministic processing time (float ≥ 0)."
+
+msgid "``'predecessors'``: lista de nombres de predecesoras (vacía en las actividades iniciales)."
+msgstr "``'predecessors'``: list of predecessor names (empty for initial activities)."
+
+msgid "``'name'``: identificador de la actividad."
+msgstr "``'name'``: activity identifier."
+
+msgid "``'optimistic'`` (a): duración en el mejor caso."
+msgstr "``'optimistic'`` (a): duration in the best case."
+
+msgid "``'most_likely'`` (m): duración más probable."
+msgstr "``'most_likely'`` (m): most likely duration."
+
+msgid "``'pessimistic'`` (b): duración en el peor caso."
+msgstr "``'pessimistic'`` (b): duration in the worst case."
+
+msgid "``'predecessors'``: lista de nombres de predecesoras."
+msgstr "``'predecessors'``: list of predecessor names."

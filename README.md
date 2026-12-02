@@ -438,6 +438,40 @@ Con simulación el mínimo tiene error estadístico; `conservative=True` exige q
 
 ---
 
+### Dotación con demanda que varía en el día: intervalos, turnos y simulación
+
+La demanda de un centro de contacto cambia a lo largo del día. `walopy` la recibe como **tasas por intervalo** (una lista, o una matriz con una columna por clase) o como **una función de t** (con `n_intervals`; la tasa de cada intervalo es el promedio de la función en él), y la trabaja en cuatro pasos:
+
+| Función | Qué hace |
+|---|---|
+| `erlang_a_intervals` | Indicadores de cada intervalo con los agentes dados, tratando cada uno como estacionario (el enfoque SIPP) y los del día ponderados por las llegadas |
+| `erlang_a_intervals_servers` | Agentes mínimos por intervalo (`objective="interval"`: cada intervalo cumple) o para el día (`objective="daily"`: los objetivos se exigen al día completo y se compensan unos intervalos con otros) |
+| `plan_shifts` | Cubre esa curva con turnos al menor costo (programa entero con `scipy.optimize.milp`): turnos dados o generados, descansos fijos o flexibles, turnos que cruzan la medianoche (`cyclic`), costos fijos, límites de personas y faltantes con penalización |
+| `monte_carlo_erlang_a_intervals` | Simula días completos (llegadas no homogéneas, varias clases, dotación que cambia por intervalo, distribuciones no exponenciales) con intervalos de confianza: mide lo que el SIPP no ve, el arrastre de la cola de un intervalo al siguiente |
+
+```python
+# Llamadas por hora de 8:00 a 18:00 en intervalos de 30 min; 15 llamadas/hora por agente (4 min) y paciencia media de 5 min (12/hora)
+demanda = [120, 150, 180, 220, 260, 280, 300, 290, 260, 240, 220, 210, 230, 250, 270, 260, 220, 180, 150, 120]
+servicio, abandono, h = 15.0, 12.0, 0.5
+
+# Agentes por intervalo: abandono ≤ 3 % y 80 % atendidas en ≤ 30 s
+dot = wl.erlang_a_intervals_servers(demanda, servicio, abandono, interval=h, max_abandon=0.03, min_service_level=0.8, t=30 / 3600)
+print(dot.servers)                       # [11, 13, 16, 18, 21, 22, 24, 23, 21, 20, 18, 18, 19, 20, 22, 21, 18, 16, 13, 11]
+
+# Turnos de 4 y 8 horas (8 y 16 intervalos) con un descanso de 1 hora que empieza entre el intervalo 4 y el 6 del turno
+plan = wl.plan_shifts(dot, shift_length=[8, 16], break_window=(4, 6), break_length=2)
+print(plan.total_agents, plan.total_cost)          # personas y costo en agentes × intervalo trabajados
+print(sum(plan.surplus))                          # agentes × intervalo de más (el DataFrame plan.coverage_frame() da el detalle por intervalo)
+
+# Comprobación: el día simulado arrastra la cola entre intervalos
+sim = wl.monte_carlo_erlang_a_intervals(demanda, servicio, abandono, plan.coverage, interval=h, t=30 / 3600, n_replications=100, seed=1)
+print(sim.daily["p_abandon"], sim.daily["p_abandon_halfwidth"])     # ≈ 2.4 % ± 0.13
+```
+
+Con intervalos de 30 minutos y llamadas de 4 minutos el SIPP y la simulación coinciden (abandono del día 2,4 % en ambos). Con intervalos cortos y cambios bruscos no: con 10 minutos, un pico de 360 llamadas/hora y la dotación del SIPP (28 agentes en el pico, 11 después), el abandono del primer intervalo tras el pico es **22 % ± 1,5** en la simulación y 2,7 % según el SIPP. El ejemplo `examples/07_dotacion_por_turnos.py` lo muestra completo. Con varias clases, `lam` es una matriz (intervalos × clases) y `mu`, `theta` admiten un valor por clase; la dotación diaria con varias clases evalúa muchos tamaños y es la opción lenta.
+
+---
+
 ### `queue_length_pmf(lam, mu, n_max)` — PMF de longitud de cola
 
 Distribución de probabilidad del número de clientes en el sistema para M/M/1.
@@ -2019,6 +2053,7 @@ Wq     : 0.3   (tiempo promedio de espera en cola)
 |---|---|
 | `queuing` | `mm1`, `mmc`, `md1`, `kingman`, `ggc`, `departure_cv2`, `mg1`, `littles_law`, `QueueResult`, `cv2_normal`, `cv2_triangular`, `cv2_uniform`, `cv2_erlang`, `cv2_gamma`, `cv2_lognormal`, `cv2_weibull` |
 | `advanced` | `mm1k`, `mmck`, `erlang_a`, `erlang_a_service_level`, `erlang_a_servers`, `erlang_a_priority`, `erlang_a_priority_service_level`, `erlang_a_classes`, `erlang_a_classes_service_level`, `erlang_a_classes_servers`, `erlang_b`, `mm1_priority`, `monte_carlo_gg1`, `monte_carlo_erlang_a`, `takt_time`, `line_balance`, `break_even`, `break_even_multi`, `break_even_sales`, `queue_length_pmf`, `sojourn_cdf`, `PriorityQueueResult`, `SimulationResult`, `ErlangAPriorityResult`, `ErlangAClassesResult`, `ErlangASimulationResult`, `ErlangAStaffingResult`, `LineBalanceResult`, `BreakEvenResult`, `BreakEvenMultiResult` |
+| `staffing` | `erlang_a_intervals`, `erlang_a_intervals_servers`, `plan_shifts`, `monte_carlo_erlang_a_intervals`, `IntervalResult`, `IntervalStaffingResult`, `ShiftPlanResult`, `IntervalSimulationResult` |
 | `fitting` | `fit_from_data`, `FitResult` |
 | `inventory` | `eoq`, `ebq`, `eoq_multi`, `ebq_multi`, `eoq_multi_constrained`, `lot_for_lot`, `silver_meal`, `eoq_quantity_discount`, `wagner_whitin`, `rq_policy`, `rs_policy`, `exchange_curve`, `safety_stock_curve`, `abc_analysis`, `xyz_analysis`, `abc_xyz`, `mrp`, `reorder_point`, `reorder_point_discrete`, `newsvendor`, `EOQResult`, `EBQResult`, `MultiItemResult`, `ConstrainedMultiEOQResult`, `LotSizingResult`, `QuantityDiscountResult`, `ReorderResult`, `DiscreteReorderResult`, `NewsvendorResult`, `RQPolicyResult`, `RSPolicyResult`, `ExchangeCurveResult`, `SafetyStockCurveResult`, `ABCResult`, `XYZResult`, `ABCXYZResult`, `MRPResult` |
 | `scheduling` | `schedule_single`, `johnson_flowshop`, `neh_flowshop`, `ScheduleResult`, `JobSchedule`, `FlowShopResult`, `NEHResult` |
@@ -2077,9 +2112,10 @@ numpy ≥ 1.22
 pandas ≥ 1.4
 matplotlib ≥ 3.5
 plotly ≥ 5.0
+scipy ≥ 1.9
 ```
 
-No se requiere `scipy`. Los cálculos estadísticos usan `statistics.NormalDist` de la biblioteca estándar de Python.
+`scipy` se usa solo para el programa entero de los turnos (`plan_shifts`, con `scipy.optimize.milp`) y se importa al llamarlo; el resto de los cálculos estadísticos usan `statistics.NormalDist` de la biblioteca estándar de Python.
 
 ## Licencia
 

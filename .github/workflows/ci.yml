@@ -47,7 +47,7 @@ jobs:
 
       - name: Instalar versiones mínimas declaradas
         run: |
-          pip install "numpy==1.22.0" "pandas==1.4.0" "matplotlib==3.5.0" "plotly==5.0.0" "pytest>=7" "pytest-cov>=4"
+          pip install "numpy==1.22.0" "pandas==1.4.0" "scipy==1.9.0" "matplotlib==3.5.0" "plotly==5.0.0" "pytest>=7" "pytest-cov>=4"
           pip install --no-deps -e .
 
       - name: Ejecutar tests

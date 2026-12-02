@@ -3,6 +3,7 @@
 ```{toctree}
 queuing
 advanced
+staffing
 network
 fitting
 solver

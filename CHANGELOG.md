@@ -8,6 +8,37 @@ Sin cambios todavía.
 
 ---
 
+## [0.6.0] — 2026-12-02
+
+Versión de dotación con demanda que varía en el día: de la tasa por intervalo al plan de turnos y su comprobación por simulación. Añade **`scipy`** como dependencia (solo se importa al planificar turnos); el resto de lo existente no cambia.
+
+### Añadido
+- Módulo **`walopy.staffing`**. La demanda se da como tasas por intervalo (una lista, o una matriz intervalos × clases) o como una función de *t* (con `n_intervals`; la tasa de cada intervalo es el promedio de la función en él).
+- **`erlang_a_intervals(lam, mu, theta, servers, *, interval, t, method, …)`** y **`IntervalResult`**: P(esperar), P(abandono) y nivel de servicio de cada intervalo con los agentes dados, tratando cada intervalo como estacionario (SIPP) con `erlang_a` (una clase) o
+  `erlang_a_classes` (varias; con simulación estacionaria donde el modelo exacto no llega), y los indicadores del día ponderados por las llegadas, por clase y en total.
+- **`erlang_a_intervals_servers(lam, mu, theta, *, max_abandon, max_wait_prob, min_service_level, t, objective, min_servers, …)`** y **`IntervalStaffingResult`**: agentes mínimos por intervalo. Con `objective='interval'` cada intervalo cumple por sí mismo (`erlang_a_servers` o
+  `erlang_a_classes_servers`); con `objective='daily'` los objetivos se exigen al día completo (P(abandono) y nivel de servicio por clase, P(esperar) del sistema) y se resuelve por análisis marginal con poda: óptimo contra fuerza bruta en las pruebas con abandono, y siempre sin agentes sobrantes.
+- **`plan_shifts(required, *, shifts, shift_length, starts, breaks, break_window, break_length, cyclic, fixed_cost, cost_per_interval, paid_breaks, max_per_shift, max_agents, shortfall_penalty, time_limit)`** y **`ShiftPlanResult`**: cubre los agentes requeridos con turnos al menor costo, con un programa
+  entero (`scipy.optimize.milp`). Turnos dados a mano (inicio, duración, descansos, costo, máximo, nombre) o generados (varias duraciones, inicios permitidos, descansos fijos y un descanso flexible dentro de una ventana), día circular para turnos que cruzan la medianoche, descansos pagados o no, costo
+  fijo por turno, límites de personas y faltantes permitidos con penalización. Acepta directamente el resultado de `erlang_a_intervals_servers`.
+- **`monte_carlo_erlang_a_intervals(lam, mu, theta, servers, *, interval, n_replications, warm_days, t, seed, service, patience)`** y **`IntervalSimulationResult`**: simula días completos con llegadas de Poisson no homogéneas por intervalo y clase, prioridad no expropiativa, abandono, dotación que cambia en
+  cada frontera (al bajar, quien está en servicio termina su llamada) y las distribuciones de servicio y paciencia de 0.5.0; cada estimación (por intervalo, por clase y del día) trae su semiancho del 95 %. Con `warm_days` el día arranca con la cola del anterior (régimen periódico).
+- Ejemplo: `examples/07_dotacion_por_turnos.py` (jornada de 10 horas: agentes por intervalo, turnos con descanso y simulación del plan).
+
+### Qué enseña
+Con intervalos de 30 minutos y llamadas de 4 minutos el SIPP y la simulación coinciden (abandono del día 2,4 % en ambos). Con intervalos cortos y cambios bruscos, no: con 10 minutos, un pico de 360 llamadas/hora y la dotación del SIPP (28 agentes en el pico, 11 después), el abandono del primer intervalo tras el pico es 22 % ± 1,5 en la simulación y 2,7 % según el SIPP.
+
+### Dependencias
+- `scipy>=1.9` (`scipy.optimize.milp`) pasa a ser dependencia obligatoria. Se importa solo dentro de `plan_shifts`: `import walopy` y el resto de funciones no lo cargan. CI: el trabajo de dependencias mínimas fija `scipy==1.9.0`.
+
+### Pruebas
+- `tests/test_staffing_intervalos.py`: cada intervalo contra `erlang_a`, `erlang_a_classes`, `erlang_a_servers` y `erlang_a_classes_servers`; los agregados del día calculados aparte; la dotación diaria contra la **fuerza bruta** sobre todas las combinaciones de agentes (abandono, y nivel de servicio con P(esperar)), con una y dos clases; validación.
+- `tests/test_staffing_turnos.py`: el plan de turnos contra la **fuerza bruta** (25 instancias aleatorias, descansos fijos y flexibles, pagados o no, turnos circulares, costos fijos, límites de personas y penalización de faltantes), los infactibles y el límite de tiempo.
+- `tests/test_staffing_simulacion.py`: régimen constante contra `erlang_a` y `erlang_a_classes`; **una simulación de eventos escrita aparte** (abandonos y cambios de dotación como eventos explícitos) para demandas y dotaciones que cambian, con una y dos clases; el arrastre de la cola tras un pico y, con intervalos largos, la coincidencia con el SIPP; los casos límite.
+  Mutantes nuevos (`MU-81` a `MU-91`).
+
+---
+
 ## [0.5.0] — 2026-10-23
 
 Versión que sale del mundo exponencial: la simulación de centros de contacto admite llegadas, servicio y paciencia con otras distribuciones, para medir cuánto se equivoca Erlang A. Solo añade capacidades: sin indicarlas todo es igual que en 0.4.15, bit a bit con la misma semilla.
